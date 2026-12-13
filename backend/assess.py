@@ -417,7 +417,7 @@ def _normalize_facts(raw: dict, caller_turns: list[dict]) -> dict:
         quote = item.get("quote")
         if (
             isinstance(field, str)
-            and isinstance(seq, int)
+            and type(seq) is int
             and seq in turn_map
             and isinstance(quote, str)
             and quote.strip()
