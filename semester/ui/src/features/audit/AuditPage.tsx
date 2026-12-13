@@ -29,9 +29,8 @@ export default function AuditPage() {
   const [minTime, setMinTime] = useState('');
   const [inspectTrace, setInspectTrace] = useState<Trace | null>(null);
 
-  const traces = world?.traces ?? [];
-
   const filtered = useMemo(() => {
+    const traces = world?.traces ?? [];
     const q = query.trim().toLowerCase();
     const minSec = minTime.trim() ? Number(minTime) : null;
     return [...traces]
@@ -51,7 +50,7 @@ export default function AuditPage() {
           t.rejectedReasons.some((r) => r.toLowerCase().includes(q))
         );
       });
-  }, [traces, query, scope, outcome, minTime]);
+  }, [world?.traces, query, scope, outcome, minTime]);
 
   const columns: ReadonlyArray<ColumnDef<Trace>> = [
     {

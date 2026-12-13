@@ -25,6 +25,7 @@ export default defineConfig({
     outDir: path.resolve(rootDir, '../src/main/resources/public'),
     emptyOutDir: true,
     sourcemap: false,
+    cssCodeSplit: false,
     target: 'es2022',
     rollupOptions: {
       output: {
