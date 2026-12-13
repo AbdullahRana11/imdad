@@ -69,6 +69,15 @@ class HttpApiIntegrationTest {
             assertEquals(200, state.statusCode());
             assertEquals(5, StrictJson.parseTree(state.body()).get("units").size());
 
+            String rootOrigin = "http://127.0.0.1:" + server.port();
+            var htmlResp = send(client, rootOrigin + "/", "GET", null, null, null, null);
+            assertEquals(200, htmlResp.statusCode());
+            assertTrue(htmlResp.body().contains("SIMULATION ONLY"));
+            assertEquals(200, send(client, rootOrigin + "/sim.css", "GET", null, null, null, null).statusCode());
+            assertEquals(200, send(client, rootOrigin + "/sim.js", "GET", null, null, null, null).statusCode());
+            assertEquals(200, send(client, rootOrigin + "/fonts/fonts.css", "GET", null, null, null, null).statusCode());
+            assertEquals(404, send(client, rootOrigin + "/../secret", "GET", null, null, null, null).statusCode());
+
             var pol = send(client, base + "/policy", "GET", null, null, null, null);
             assertEquals(200, pol.statusCode());
             assertEquals(12, StrictJson.parseTree(pol.body()).get("rules").size());
