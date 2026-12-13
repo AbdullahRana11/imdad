@@ -28,3 +28,21 @@ def test_b01_boolean_affected_rejected():
     ok_one = {"affected": 1, "evidence": [{"seq": 1, "field": "affected", "quote": "ایک"}]}
     assert _validate_and_map(ok_zero, turns, 1)["affected"] == 0
     assert _validate_and_map(ok_one, turns, 1)["affected"] == 1
+
+
+def test_b02_boolean_evidence_seq_rejected():
+    turns = [{"seq": 1, "role": "caller", "text": "مری روڈ پر گاڑی ٹکرائی ہے، ایک شخص زخمی ہے۔"}]
+
+    # Boolean seq=True must NOT match turn seq=1 or validate tags.crash evidence
+    bad_seq = {"tags": ["crash"], "evidence": [{"seq": True, "field": "tags.crash", "quote": "ٹکرائی"}]}
+    res = _validate_and_map(bad_seq, turns, 1)
+    assert "reported_collision" not in res["rules"], (
+        f"Boolean evidence seq=True should be rejected, got rules={res['rules']!r}"
+    )
+    assert res["evidence"] == []
+
+    # Legitimate integer seq=1 continues to work
+    ok_seq = {"tags": ["crash"], "evidence": [{"seq": 1, "field": "tags.crash", "quote": "ٹکرائی"}]}
+    ok_res = _validate_and_map(ok_seq, turns, 1)
+    assert "reported_collision" in ok_res["rules"]
+    assert len(ok_res["evidence"]) == 1
