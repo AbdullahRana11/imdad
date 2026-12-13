@@ -1,1 +1,0 @@
-import{j as t,C as e,S as i}from"../sim.js";function a(){return t.jsxs(e,{variant:"panel",style:{padding:24},children:[t.jsx("h1",{style:{fontSize:"var(--text-2xl)",marginBottom:8},children:"Audit Trace"}),t.jsx("p",{style:{color:"var(--ink-muted)",marginBottom:16},children:"Loading simulation event timeline..."}),t.jsx(i,{height:24,width:"35%"})]})}export{a as default};
