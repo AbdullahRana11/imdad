@@ -1,7 +1,8 @@
 import { m } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Drawer, SearchIcon, StatusLamp } from '../../components/ui';
+import { SearchIcon } from '../../components/icons/Icons';
+import { Drawer, StatusLamp } from '../../components/ui';
 import { formatSimClock } from '../../lib/format';
 import type { Trace } from '../../lib/schemas';
 import { useSettings } from '../../lib/settingsStore';

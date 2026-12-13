@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DownloadIcon, JournalIcon, SearchIcon } from '../../components/icons/Icons';
+import { SearchIcon } from '../../components/icons/Icons';
 import {
   Button,
-  Card,
   DataTable,
   Drawer,
   EmptyState,
   Input,
   SegmentedControl,
-  StatusChip,
+  StatusLamp,
   type ColumnDef,
 } from '../../components/ui';
-import { formatSimClock } from '../../lib/format';
+import { formatShortHash, formatSimClock } from '../../lib/format';
 import type { Trace } from '../../lib/schemas';
 import { useSettings } from '../../lib/settingsStore';
 import { useSim } from '../../lib/simStore';
@@ -45,6 +44,7 @@ export default function AuditPage() {
         return (
           t.eventId.toLowerCase().includes(q) ||
           (t.caseId ?? 'global').toLowerCase().includes(q) ||
+          t.policyHash.toLowerCase().includes(q) ||
           t.matchedRules.some((r) => r.toLowerCase().includes(q)) ||
           t.actualChanges.some((c) => c.toLowerCase().includes(q)) ||
           t.rejectedReasons.some((r) => r.toLowerCase().includes(q))
@@ -57,7 +57,7 @@ export default function AuditPage() {
       key: 'seq',
       header: 'Seq',
       sortValue: (r) => r.seq,
-      render: (r) => <span className="mono">#{r.seq}</span>,
+      render: (r) => <strong className="mono">#{r.seq}</strong>,
     },
     {
       key: 'time',
@@ -74,8 +74,14 @@ export default function AuditPage() {
       render: (r) => <span className="mono">{r.caseId ?? 'GLOBAL'}</span>,
     },
     {
+      key: 'policyHash',
+      header: 'Policy Hash',
+      sortValue: (r) => r.policyHash,
+      render: (r) => <span className="mono">{formatShortHash(r.policyHash, 12)}</span>,
+    },
+    {
       key: 'eventId',
-      header: 'Event',
+      header: 'Event ID',
       sortValue: (r) => r.eventId,
       render: (r) => <span className="mono">{r.eventId}</span>,
     },
@@ -86,136 +92,143 @@ export default function AuditPage() {
         r.matchedRules.length ? (
           <span className="mono">{r.matchedRules.join(', ')}</span>
         ) : (
-          <span style={{ color: 'var(--ink-muted)' }}>-</span>
+          <span style={{ color: 'var(--ink-muted)' }}>None</span>
         ),
     },
     {
       key: 'outcome',
-      header: 'Committed Changes / Blocks',
+      header: 'Outcome / Gate',
       render: (r) => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {r.actualChanges.length > 0 && <span>{r.actualChanges.join('; ')}</span>}
           {r.rejectedReasons.length > 0 && (
-            <StatusChip compact tone="critical" label={`Blocked: ${r.rejectedReasons.join(', ')}`} />
+            <StatusLamp tone="critical" label={`Blocked: ${r.rejectedReasons.join(', ')}`} />
           )}
           {r.actualChanges.length === 0 && r.rejectedReasons.length === 0 && (
-            <span style={{ color: 'var(--ink-muted)' }}>No state change</span>
+            <StatusLamp tone="unknown" label="NO CHANGE" />
           )}
         </div>
       ),
     },
     {
       key: 'inspect',
-      header: 'Detail',
+      header: 'JSON',
       align: 'end',
       render: (r) => (
         <Button variant="ghost" size="sm" onClick={() => setInspectTrace(r)}>
-          JSON
+          Inspect
         </Button>
       ),
     },
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <Card variant="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 style={{ fontSize: 'var(--text-2xl)' }}>Simulation Audit Trace</h1>
-            <p style={{ color: 'var(--ink-muted)', fontSize: 'var(--text-sm)' }}>
-              Deterministic coordinator event log showing matched rules, proposed effects, committed transitions, and safety gate blocks.
-            </p>
-          </div>
-
-          <a
-            className="btn btn-primary btn-sm"
-            href="/sim/v1/journal"
-            download="imdad-sim-journal.jsonl"
-          >
-            <DownloadIcon size={15} />
-            <span>Export Full Journal (.jsonl)</span>
-          </a>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <header
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          flexWrap: 'wrap',
+          gap: 14,
+          paddingBottom: 14,
+          borderBottom: '1px solid var(--hairline-strong)',
+        }}
+      >
+        <div>
+          <span className="eyebrow">Ledger</span>
+          <h1 style={{ fontSize: '2rem', marginTop: 4 }}>Simulation Audit Trace</h1>
+          <p style={{ color: 'var(--ink-muted)', marginTop: 4 }}>
+            Immutable coordinator log pairing sequence, logical time, policy hash, matched rules, and ExecutionGate blocks.
+          </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
-          <div style={{ flex: '1 1 220px', position: 'relative' }}>
-            <SearchIcon
-              size={15}
-              style={{
-                position: 'absolute',
-                insetInlineStart: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--ink-muted)',
-              }}
-            />
-            <input
-              type="text"
-              className="cmd-input"
-              style={{ paddingInlineStart: 32 }}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search event, case ID, rule name, or transition..."
-              aria-label="Search audit trace"
-            />
-          </div>
+        <a
+          className="btn btn-primary btn-sm"
+          href="/sim/v1/journal"
+          download="imdad-sim-journal.jsonl"
+        >
+          Export Journal (.jsonl)
+        </a>
+      </header>
 
-          <SegmentedControl<ScopeFilter>
-            ariaLabel="Scope filter"
-            value={scope}
-            options={[
-              { value: 'all', label: 'All Events' },
-              { value: 'case', label: 'Case Only' },
-              { value: 'global', label: 'Global' },
-            ]}
-            onChange={setScope}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
+        <div style={{ flex: '1 1 240px', position: 'relative' }}>
+          <SearchIcon
+            size={15}
+            style={{
+              position: 'absolute',
+              insetInlineStart: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--ink-muted)',
+            }}
           />
-
-          <SegmentedControl<OutcomeFilter>
-            ariaLabel="Outcome filter"
-            value={outcome}
-            options={[
-              { value: 'all', label: 'Any Outcome' },
-              { value: 'changed', label: 'State Changed' },
-              { value: 'blocked', label: 'Blocked' },
-            ]}
-            onChange={setOutcome}
+          <input
+            type="text"
+            className="cmd-input"
+            style={{ paddingInlineStart: 32 }}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search seq, case ID, policy hash, rule, or block"
+            aria-label="Search audit trace"
           />
-
-          <div style={{ width: 130 }}>
-            <Input
-              label="Min time (s)"
-              type="number"
-              min={0}
-              mono
-              value={minTime}
-              onChange={(e) => setMinTime(e.target.value)}
-              placeholder="0"
-            />
-          </div>
         </div>
-      </Card>
+
+        <SegmentedControl<ScopeFilter>
+          ariaLabel="Scope filter"
+          value={scope}
+          options={[
+            { value: 'all', label: 'All Events' },
+            { value: 'case', label: 'Case Only' },
+            { value: 'global', label: 'Global' },
+          ]}
+          onChange={setScope}
+        />
+
+        <SegmentedControl<OutcomeFilter>
+          ariaLabel="Outcome filter"
+          value={outcome}
+          options={[
+            { value: 'all', label: 'Any Outcome' },
+            { value: 'changed', label: 'Committed' },
+            { value: 'blocked', label: 'Blocked' },
+          ]}
+          onChange={setOutcome}
+        />
+
+        <div style={{ width: 130 }}>
+          <Input
+            label="Min time (s)"
+            type="number"
+            min={0}
+            mono
+            value={minTime}
+            onChange={(e) => setMinTime(e.target.value)}
+            placeholder="0"
+          />
+        </div>
+      </div>
 
       {filtered.length === 0 ? (
-        <Card variant="panel" style={{ padding: 24 }}>
-          <EmptyState
-            icon={<JournalIcon size={32} style={{ color: 'var(--brand)' }} />}
-            title="No audit events to display"
-            description="Run a scenario or advance the simulated clock in Operations to generate trace entries."
-            actions={
-              <Link to="/operations" className="btn btn-primary">
-                Go to Operations
-              </Link>
-            }
-          />
-        </Card>
-      ) : (
-        <DataTable
-          rows={filtered}
-          columns={columns}
-          rowKey={(r) => String(r.seq)}
-          caption="Simulation audit trace entries"
+        <EmptyState
+          title="No audit trace entries"
+          description="Load a scenario or advance the clock in Operations to inspect committed coordinator events."
+          actions={
+            <Link to="/operations" className="btn btn-primary">
+              Go to Operations
+            </Link>
+          }
         />
+      ) : (
+        <div className="table-condensed">
+          <DataTable
+            rows={filtered}
+            columns={columns}
+            rowKey={(r) => String(r.seq)}
+            caption="Simulation audit trace entries"
+          />
+        </div>
       )}
 
       <Drawer
@@ -225,12 +238,12 @@ export default function AuditPage() {
       >
         {inspectTrace && (
           <pre
-            className="mono"
+            className="code-mono"
             style={{
               margin: 0,
               padding: 14,
-              borderRadius: 'var(--radius-card)',
-              background: 'var(--surface-subtle)',
+              borderRadius: 'var(--radius-control)',
+              background: 'var(--rail)',
               border: '1px solid var(--hairline)',
               fontSize: '0.8125rem',
               overflowX: 'auto',

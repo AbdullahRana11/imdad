@@ -1,77 +1,88 @@
-import { Card, Kbd, UrgencyChip } from '../../components/ui';
-import { AlertIcon, ShieldIcon } from '../../components/icons/Icons';
+import { AlifDewLogo } from '../../components/icons/AlifDewLogo';
+import { Kbd, UrgencyTag } from '../../components/ui';
 
 export default function HelpPage() {
   return (
-    <div style={{ maxWidth: 940, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <Card variant="panel" style={{ padding: 24, borderColor: 'var(--urgency-high)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <AlertIcon size={22} style={{ color: 'var(--urgency-high)' }} />
-          <h1 style={{ fontSize: 'var(--text-2xl)' }}>Simulation Only Notice</h1>
-        </div>
-        <p style={{ color: 'var(--ink-body)' }}>
-          Imdad (SE314) is an offline educational software engineering project demonstrating symbolic
-          policy evaluation, abstract data types, and single-writer deterministic state transitions.
-          It uses synthetic zones (RWP, SAD, SAT, CHK, ISB, ISO), fictional rosters, and simulated
-          travel times. It has no Rescue 1122 certification, clinical validity, or connection to real
-          emergency services.
+    <div style={{ maxWidth: 920, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <header style={{ paddingBottom: 16, borderBottom: '1px solid var(--hairline-strong)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <AlifDewLogo variant="onLight" size={32} />
+        <h1 style={{ fontSize: '2.25rem' }}>Simulation Guide &amp; Reference</h1>
+        <p style={{ color: 'var(--ink-muted)' }}>
+          Operational manual for the Imdad SE314 offline symbolic dispatch support simulation.
         </p>
-      </Card>
+      </header>
 
-      <Card variant="panel" style={{ padding: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <ShieldIcon size={22} style={{ color: 'var(--brand)' }} />
-          <h2 style={{ fontSize: 'var(--text-xl)' }}>What Imdad &amp; IDRL Do</h2>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <p>
-            <strong>IDRL (Incident Dispatch Rule Language):</strong> A declarative rule language compiled
-            into an immutable AST on the Java engine. Rules match validated incident tags, hazard
-            statuses, affected counts, and flags, ordered strictly by descending numeric priority.
-          </p>
-          <p>
-            <strong>Human-in-the-loop workflow:</strong> Rules only emit suggestions (such as{' '}
-            <span className="mono">suggest_dispatch</span>). Before any unit moves from held to
-            assigned, an operator must confirm the simulated location pin and explicitly approve the
-            suggested unit binding.
-          </p>
-          <p>
-            <strong>Logical clock &amp; deadlines:</strong> Held units expire after 120 simulated
-            seconds without operator approval; waiting cases escalate with a shortage alert after 60
-            simulated seconds without matching units.
-          </p>
-        </div>
-      </Card>
-
-      <Card variant="panel" style={{ padding: 24 }}>
-        <h2 style={{ fontSize: 'var(--text-xl)', marginBottom: 12 }}>Urgency Levels &amp; Glossary</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyChip tone="high" label="Prompt review" wireCode="prompt_review" />
-            <span>Highest symbolic rule output when reported injuries, trapped victims, fire, or multi-casualty thresholds match.</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyChip tone="standard" label="Standard review" wireCode="standard_review" />
-            <span>Routine symbolic triage output for verified medical/collision calls without escalated hazards.</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyChip tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
-            <span>Fallback when facts are insufficient or fire was denied without another active incident type.</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyChip tone="critical" label="Escalated alert" />
-            <span>Raised when an active shortage timer expires, policy conflicts occur, or manual review is paused.</span>
-          </div>
-        </div>
-      </Card>
-
-      <Card variant="panel" style={{ padding: 24 }}>
-        <h2 style={{ fontSize: 'var(--text-xl)', marginBottom: 10 }}>Quick Keyboard Controls</h2>
-        <p style={{ color: 'var(--ink-body)' }}>
-          Press <Kbd>Ctrl/Cmd</Kbd> + <Kbd>K</Kbd> anywhere for the Command Palette, <Kbd>J</Kbd> /{' '}
-          <Kbd>K</Kbd> to step through cases, or <Kbd>?</Kbd> to view all shortcuts.
+      <section
+        aria-label="This is a simulation"
+        style={{
+          padding: 18,
+          borderInlineStart: '3px solid var(--brass-500)',
+          background: 'var(--paper)',
+          borderTop: '1px solid var(--hairline)',
+          borderRight: '1px solid var(--hairline)',
+          borderBottom: '1px solid var(--hairline)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
+        <span className="eyebrow">This is a simulation</span>
+        <h2 style={{ fontSize: '1.25rem' }}>Educational Scope Only</h2>
+        <p>
+          Imdad uses synthetic 6-zone coordinates (RWP, SAD, SAT, CHK, ISB, ISO), fictional fleet
+          identifiers, and deterministic symbolic IDRL policies. It holds no Rescue 1122 approval,
+          medical triage certification, or connection to live emergency dispatch.
         </p>
-      </Card>
+      </section>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 18, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Architecture &amp; Rules</span>
+        <h2 style={{ fontSize: '1.375rem' }}>How IDRL &amp; Human-in-the-Loop Review Work</h2>
+        <p>
+          <strong>Symbolic Policy Evaluation (IDRL):</strong> Rules are sorted strictly by descending
+          numeric priority. When facts match a rule condition, the engine aggregates requested unit
+          capabilities, advisory action, urgency rank, and audit notes.
+        </p>
+        <p>
+          <strong>ExecutionGate &amp; Operator Control:</strong> Policy output is always advisory
+          (<code className="code-mono">suggest_dispatch</code>). Holds stay blocked on{' '}
+          <code className="code-mono">UNCONFIRMED_PIN</code> until an operator confirms a simulated
+          zone pin inside the Decision Slip pipeline. Once a unit is held, the operator explicitly
+          reviews and approves it (<code className="code-mono">Approve suggested unit</code>). Holds
+          expire after 120 simulated seconds, and unmet shortages escalate after 60 simulated seconds.
+        </p>
+      </section>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 18, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Triage Scale</span>
+        <h2 style={{ fontSize: '1.375rem' }}>Urgency Tags &amp; Meanings</h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <UrgencyTag tone="high" label="Prompt review" wireCode="prompt_review" />
+            <span>High-priority symbolic rule output (injuries, entrapment, fire, or mass-casualty threshold).</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <UrgencyTag tone="standard" label="Standard review" wireCode="standard_review" />
+            <span>Routine symbolic triage output without escalated hazards.</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <UrgencyTag tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
+            <span>Fallback when facts are insufficient or fire hazard was denied without secondary collision/medical tags.</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <UrgencyTag tone="critical" label="Escalated alert" />
+            <span>Active simulation deadline expiry (HOLD_EXPIRED), 60 s shortage escalation (SHORTAGE), or POLICY_CONFLICT.</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <span className="eyebrow">Keyboard</span>
+        <p style={{ marginTop: 6 }}>
+          Press <Kbd>Ctrl/Cmd</Kbd> + <Kbd>K</Kbd> for the Command Palette, <Kbd>J</Kbd> /{' '}
+          <Kbd>K</Kbd> to step through queued cases, or <Kbd>?</Kbd> for all shortcuts.
+        </p>
+      </section>
     </div>
   );
 }

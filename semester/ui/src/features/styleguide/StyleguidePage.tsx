@@ -1,118 +1,162 @@
 import { useState } from 'react';
 import {
+  AmbulanceIcon,
+  ClockIcon,
+  FireTruckIcon,
+  JournalIcon,
+  PinIcon,
+  RescueRingIcon,
+  ShieldIcon,
+} from '../../components/icons/Icons';
+import { AlifDewLogo } from '../../components/icons/AlifDewLogo';
+import {
   Button,
-  Card,
+  DefinitionList,
   EmptyState,
   ErrorState,
   Input,
   Kbd,
   SegmentedControl,
   Select,
-  Skeleton,
-  StatusChip,
+  StatusLamp,
   Switch,
-  UrgencyChip,
+  UrgencyTag,
 } from '../../components/ui';
-import {
-  AmbulanceIcon,
-  FireTruckIcon,
-  PinIcon,
-  RescueRingIcon,
-  SirenIcon,
-} from '../../components/icons/Icons';
 
 export default function StyleguidePage() {
   const [seg, setSeg] = useState<'a' | 'b' | 'c'>('a');
-  const [sel, setSel] = useState<'rwp' | 'sad' | 'isb'>('rwp');
+  const [sel, setSel] = useState<'RWP' | 'SAD' | 'ISB'>('RWP');
   const [sw, setSw] = useState(true);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 1200, width: '100%', margin: '0 auto' }}>
-      <Card variant="panel" style={{ padding: 24 }}>
-        <h1 style={{ fontSize: 'var(--text-2xl)', marginBottom: 6 }}>Calm Command Styleguide</h1>
-        <p style={{ color: 'var(--ink-muted)' }}>
-          Live reference of every semantic token, WCAG AAA urgency badge, form control, and surface state.
-        </p>
-      </Card>
-
-      <Card variant="panel" style={{ padding: 20 }}>
-        <h2 style={{ fontSize: 'var(--text-xl)', marginBottom: 14 }}>Urgency &amp; Unit Status Chips (Icon + Label + Color)</h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <UrgencyChip tone="critical" label="Escalated alert" />
-          <UrgencyChip tone="high" label="Prompt review" wireCode="prompt_review" />
-          <UrgencyChip tone="standard" label="Standard review" wireCode="standard_review" />
-          <UrgencyChip tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
-          <UrgencyChip tone="info" label="Approved (sim)" />
-          <StatusChip tone="standard" label="Available" icon={<AmbulanceIcon size={15} />} />
-          <StatusChip tone="info" label="Assigned (sim)" icon={<FireTruckIcon size={15} />} />
-          <StatusChip tone="high" label="Suggested hold" icon={<RescueRingIcon size={15} />} />
-          <StatusChip tone="unknown" label="Offline" className="pattern-offline" />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 1120, width: '100%', margin: '0 auto' }}>
+      <header style={{ paddingBottom: 16, borderBottom: '1px solid var(--hairline-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <span className="eyebrow">System Reference</span>
+          <h1 style={{ fontSize: '2.25rem', marginTop: 4 }}>Field Instrument Styleguide</h1>
+          <p style={{ color: 'var(--ink-muted)', marginTop: 4 }}>
+            Identity, tokens, urgency tags, status lamps, pipeline states, and hairline layout primitives.
+          </p>
         </div>
-      </Card>
+        <span className="brass-stamp">SIMULATION ONLY</span>
+      </header>
 
-      <Card variant="panel" style={{ padding: 20 }}>
-        <h2 style={{ fontSize: 'var(--text-xl)', marginBottom: 14 }}>Buttons &amp; Controls</h2>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Identity &amp; Meaningful Glyphs</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
+          <div style={{ padding: '10px 16px', background: 'var(--pine-900)', borderRadius: 'var(--radius-control)' }}>
+            <AlifDewLogo variant="onDark" size={28} />
+          </div>
+          <AlifDewLogo variant="onLight" size={28} />
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', color: 'var(--ink)' }}>
+            <AmbulanceIcon />
+            <FireTruckIcon />
+            <RescueRingIcon />
+            <PinIcon />
+            <ClockIcon />
+            <JournalIcon />
+            <ShieldIcon />
+          </div>
+        </div>
+      </section>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Single Chip Style (UrgencyTag) &amp; StatusLamp</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <UrgencyTag tone="critical" label="Escalated alert" />
+          <UrgencyTag tone="high" label="Prompt review" wireCode="prompt_review" />
+          <UrgencyTag tone="standard" label="Standard review" wireCode="standard_review" />
+          <UrgencyTag tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
+          <UrgencyTag tone="info" label="Info" />
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
+          <StatusLamp tone="standard" label="AVAILABLE" />
+          <StatusLamp tone="high" label="HELD" />
+          <StatusLamp tone="info" label="ASSIGNED" />
+          <StatusLamp tone="unknown" label="OFFLINE" />
+          <StatusLamp tone="critical" label="BLOCKED: UNCONFIRMED_PIN" />
+        </div>
+      </section>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Controls &amp; Form Primitives (4px radius)</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Button variant="primary">Primary Action</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="danger">Danger</Button>
+          <Button variant="danger-text">Close Case (danger-text)</Button>
           <Button variant="primary" loading>Loading</Button>
           <Button variant="secondary" disabled>Disabled</Button>
         </div>
-
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, alignItems: 'end' }}>
           <Input label="Run ID Input" mono defaultValue="demo1" />
           <Select
             label="Custom Zone Select"
             value={sel}
             options={[
-              { value: 'rwp', label: 'RWP (Rawalpindi)' },
-              { value: 'sad', label: 'SAD (Saddar)' },
-              { value: 'isb', label: 'ISB (Islamabad)' },
+              { value: 'RWP', label: 'RWP' },
+              { value: 'SAD', label: 'SAD' },
+              { value: 'ISB', label: 'ISB' },
             ]}
             onChange={setSel}
           />
-          <div>
-            <SegmentedControl
-              ariaLabel="Sample filter"
-              value={seg}
-              options={[
-                { value: 'a', label: 'Active', count: 3 },
-                { value: 'b', label: 'Closed', count: 1 },
-                { value: 'c', label: 'All', count: 4 },
-              ]}
-              onChange={setSeg}
-            />
-          </div>
-          <Switch checked={sw} onChange={setSw} label="Unit Serviceable" />
+          <SegmentedControl
+            ariaLabel="Sample filter"
+            value={seg}
+            options={[
+              { value: 'a', label: 'Active', count: 3 },
+              { value: 'b', label: 'Closed', count: 1 },
+              { value: 'c', label: 'All', count: 4 },
+            ]}
+            onChange={setSeg}
+          />
+          <Switch checked={sw} onChange={setSw} label="Preference Toggle" />
         </div>
-      </Card>
+      </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
-        <Card variant="panel" style={{ padding: 20 }}>
-          <EmptyState
-            icon={<PinIcon size={28} />}
-            title="Empty Panel Example"
-            description="Calm guidance invites an operator action without alarming colors."
-            actions={<Button variant="primary" size="sm">Load Fixture</Button>}
-          />
-        </Card>
-
-        <Card variant="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <ErrorState
-            title="Stale Policy Conflict"
-            message="Active policy changed externally before activation."
-            details="HTTP 409 STALE_POLICY_HASH"
-            onRetry={() => {}}
-          />
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <SirenIcon size={18} />
-            <Skeleton width="60%" height={16} />
-            <Kbd>Ctrl+K</Kbd>
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
+        <span className="eyebrow">Pipeline Track States (Styleguide Specimen)</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+          <div style={{ borderTop: '2px solid var(--signal-500)', paddingTop: 8 }}>
+            <StatusLamp tone="standard" label="1. FACTS READ (DONE)" />
           </div>
-        </Card>
-      </div>
+          <div style={{ borderTop: '2px solid var(--urgency-critical)', paddingTop: 8 }}>
+            <StatusLamp tone="critical" label="2. PIN (UNCONFIRMED_PIN)" />
+          </div>
+          <div style={{ borderTop: '2px solid var(--urgency-high)', paddingTop: 8 }}>
+            <StatusLamp tone="high" label="3. ROUTING (PENDING)" />
+          </div>
+          <div style={{ borderTop: '2px solid var(--urgency-info)', paddingTop: 8 }}>
+            <StatusLamp tone="info" label="4. OPERATOR REVIEW (ACTIVE)" />
+          </div>
+        </div>
+      </section>
+
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <span className="eyebrow">Hairline Definition List &amp; States</span>
+        <DefinitionList
+          items={[
+            { key: 'place', label: 'Place', value: 'Murree Road' },
+            { key: 'affected', label: 'Affected persons', value: 'Not specified', missing: true },
+          ]}
+        />
+        <ErrorState
+          title="Stale Policy Conflict"
+          message="Active policy changed before activation."
+          details="HTTP 409 STALE_POLICY_HASH"
+          onRetry={() => {}}
+        />
+        <EmptyState
+          title="Empty Region Specimen"
+          description="Calm instructional empty state with direct trigger."
+          actions={<Button variant="primary" size="sm">Load Compound</Button>}
+        />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <span className="eyebrow">Shortcut badge</span>
+          <Kbd>Ctrl+K</Kbd>
+        </div>
+      </section>
     </div>
   );
 }

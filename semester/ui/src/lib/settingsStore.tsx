@@ -3,7 +3,7 @@ import { getStrings, type Language, type UiStrings } from './i18n/strings';
 
 export type ThemePref = 'light' | 'dark' | 'system';
 export type DensityPref = 'comfortable' | 'compact';
-export type AmbientPref = 'off' | 'subtle';
+export type AmbientPref = 'off' | 'subtle' | 'full';
 export type TimeFormatPref = 'mmss' | 'seconds';
 
 export interface SettingsState {
@@ -16,15 +16,15 @@ export interface SettingsState {
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
-  theme: 'system',
+  theme: 'light',
   density: 'comfortable',
-  ambient: 'off',
+  ambient: 'subtle',
   timeFormat: 'mmss',
   language: 'en',
   criticalAudio: false,
 };
 
-const STORAGE_KEY = 'imdad_sim_settings_v1';
+const STORAGE_KEY = 'imdad_field_settings_v1';
 
 function loadSettings(): SettingsState {
   try {
@@ -32,9 +32,12 @@ function loadSettings(): SettingsState {
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<SettingsState>;
     return {
-      theme: parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : 'system',
+      theme: parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : 'light',
       density: parsed.density === 'compact' ? 'compact' : 'comfortable',
-      ambient: parsed.ambient === 'subtle' ? 'subtle' : 'off',
+      ambient:
+        parsed.ambient === 'off' || parsed.ambient === 'full' || parsed.ambient === 'subtle'
+          ? parsed.ambient
+          : 'subtle',
       timeFormat: parsed.timeFormat === 'seconds' ? 'seconds' : 'mmss',
       language: parsed.language === 'ur' ? 'ur' : 'en',
       criticalAudio: parsed.criticalAudio === true,
