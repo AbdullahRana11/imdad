@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, CommandPalette, type PaletteCommand } from '../components/ui';
 import { useSettings } from '../lib/settingsStore';
@@ -8,6 +8,13 @@ import { ResetModal } from './ResetModal';
 import { ShortcutsModal } from './ShortcutsModal';
 import { TimeRulerBar } from './TimeRulerBar';
 import './shell.css';
+
+const CommandBarLight = lazy(() =>
+  import('../scenes/CommandBarLight').then((m) => ({ default: m.CommandBarLight })),
+);
+const HelpDewBackdrop = lazy(() =>
+  import('../scenes/HelpDewBackdrop').then((m) => ({ default: m.HelpDewBackdrop })),
+);
 
 interface ShellProps {
   pageTitle: string;
@@ -125,6 +132,9 @@ export function Shell({
 
   return (
     <div className="app-shell">
+      <Suspense fallback={null}>
+        <HelpDewBackdrop />
+      </Suspense>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -137,6 +147,11 @@ export function Shell({
         connected={connected}
         lastUpdatedAt={lastUpdatedAt}
         onOpenPalette={() => setPaletteOpen(true)}
+        ambientSlot={
+          <Suspense fallback={null}>
+            <CommandBarLight />
+          </Suspense>
+        }
       />
 
       {!connected && (

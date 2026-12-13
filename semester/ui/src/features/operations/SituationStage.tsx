@@ -1,7 +1,11 @@
-import { type ReactNode, useMemo } from 'react';
+import { lazy, Suspense, type ReactNode, useMemo } from 'react';
 import { aggregateZonesFromFleet, SYNTHETIC_EDGES } from '../../lib/format';
 import { computeZoneHops } from '../../lib/pipeline';
 import type { CaseSnapshot, UnitSnapshot } from '../../lib/schemas';
+
+const StageCausticLight = lazy(() =>
+  import('../../scenes/StageCausticLight').then((m) => ({ default: m.StageCausticLight })),
+);
 
 const STAGE_COORDS: Readonly<Record<string, { x: number; y: number }>> = {
   RWP: { x: 110, y: 165 },
@@ -56,6 +60,13 @@ export function SituationStage({
     return Array.from(ids);
   }, [units]);
 
+  const pinToken =
+    selectedCase && pinConfirmed && pinnedZone ? `${selectedCase.caseId}:${pinnedZone}` : null;
+  const criticalToken =
+    selectedCase?.alerts[0]
+      ? `${selectedCase.caseId}:${selectedCase.alerts[0].code}:${selectedCase.alerts[0].createdAt}`
+      : null;
+
   return (
     <section
       className="plate-stage"
@@ -68,6 +79,13 @@ export function SituationStage({
         padding: '16px 20px 14px',
       }}
     >
+      <Suspense fallback={null}>
+        <StageCausticLight
+          focusZone={pinnedZone}
+          pinConfirmToken={pinToken}
+          criticalToken={criticalToken}
+        />
+      </Suspense>
       {ambientSlot}
 
       {/* Top instrument metadata line inside the dark stage */}
