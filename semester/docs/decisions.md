@@ -7,7 +7,7 @@
 
 ## ADR-02: Java 21 Compilation & Local Maven / JDK Tooling
 - **Observation:** System `PATH` defaulted to Microsoft OpenJDK 17 (`17.0.21`), while Oracle JDK 27 was installed at `D:\Extra Stuff\Java\jdk` and Maven was not installed globally.
-- **Decision:** Keep all build tooling local inside `semester/` (excluded from Git via `semester/.gitignore`, without touching the root `.gitignore`). Bootstrap Apache Maven 3.9.9 locally and commit the Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`) targeting `<release>21</release>`. If any Maven plugin (such as JaCoCo or Javadoc) exhibits bytecode incompatibilities on JDK 27, stage a portable JDK 21 inside `semester/.tools/jdk-21` without modifying machine-wide settings.
+- **Decision:** Keep all build tooling local inside `semester/` (excluded from Git via `semester/.gitignore`, without touching the root `.gitignore`). Bootstrap Apache Maven 3.9.9 locally and commit the Maven Wrapper (`mvnw`, `mvnw.cmd`, `.mvn/wrapper/`) targeting `<release>21</release>`. Because JaCoCo 0.8.14 rejects JDK 27 classfile major version 71 at test runtime, stage a portable Eclipse Temurin JDK 21 inside `semester/.tools/jdk-21` without modifying machine-wide settings.
 
 ## ADR-03: Separate Java Simulation Engine vs. Inherited Python/SQLite Stack
 - **Context:** Inherited `backend/api.py`, `backend/db.py`, and `backend/routing.py` manage live/fixture cases in SQLite with OSRM driving estimates.

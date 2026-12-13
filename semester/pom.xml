@@ -81,10 +81,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
                 <configuration>
-                    <argLine>-ea @{argLine}</argLine>
-                    <systemPropertyVariables>
-                        <file.encoding>UTF-8</file.encoding>
-                    </systemPropertyVariables>
+                    <argLine>-ea -Dfile.encoding=UTF-8 @{argLine}</argLine>
                 </configuration>
             </plugin>
 

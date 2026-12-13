@@ -35,6 +35,38 @@ public record EventEnvelope(
     }
 
     private static void validateCombination(EventType type, String caseId, Long revision, EventPayload data) {
-        throw new UnsupportedOperationException("EventEnvelope combination validation not implemented yet");
+        boolean expectsCase = switch (type) {
+            case FACTS, PIN, APPROVE, CLOSE, RETRY -> true;
+            case AVAILABILITY, TICK -> false;
+        };
+        if (expectsCase) {
+            if (caseId == null) {
+                throw new DomainException(ErrorCode.VALIDATION_ERROR, "caseId is required for type " + type.wire(), "caseId");
+            }
+            ModelPreconditions.requireId(caseId, "caseId");
+        } else if (caseId != null) {
+            throw new DomainException(ErrorCode.VALIDATION_ERROR, "caseId is not allowed for type " + type.wire(), "caseId");
+        }
+
+        if (type == EventType.FACTS) {
+            if (revision == null || revision <= 0) {
+                throw new DomainException(ErrorCode.VALIDATION_ERROR, "positive revision is required for facts", "revision");
+            }
+        } else if (revision != null) {
+            throw new DomainException(ErrorCode.VALIDATION_ERROR, "revision is only allowed for type facts", "revision");
+        }
+
+        boolean payloadMatches = switch (type) {
+            case FACTS -> data instanceof EventPayload.FactsPayload;
+            case PIN -> data instanceof EventPayload.PinPayload;
+            case AVAILABILITY -> data instanceof EventPayload.AvailabilityPayload;
+            case TICK -> data instanceof EventPayload.TickPayload;
+            case APPROVE -> data instanceof EventPayload.ApprovePayload;
+            case CLOSE -> data instanceof EventPayload.ClosePayload;
+            case RETRY -> data instanceof EventPayload.RetryPayload;
+        };
+        if (!payloadMatches) {
+            throw new DomainException(ErrorCode.VALIDATION_ERROR, "data payload does not match event type " + type.wire(), "data");
+        }
     }
 }
