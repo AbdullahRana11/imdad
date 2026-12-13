@@ -3,8 +3,8 @@ import { Button, Input, Modal, Select, type SelectOption } from '../components/u
 import type { FixtureName } from '../lib/api';
 
 const FIXTURE_OPTIONS: ReadonlyArray<SelectOption<FixtureName>> = [
-  { value: 'demo', label: 'demo (5 units, 6 zones)' },
-  { value: 'stress', label: 'stress (10 ambulances A01-A10)' },
+  { value: 'demo', label: 'Standard (5 units across 6 areas)' },
+  { value: 'stress', label: 'Busy test (10 ambulances)' },
 ];
 
 export function ResetModal({
@@ -35,11 +35,11 @@ export function ResetModal({
   const handleConfirm = async () => {
     const trimmed = newRunId.trim();
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(trimmed)) {
-      setValidationError('New Run ID must be 1 to 64 alphanumeric, underscore, or hyphen characters.');
+      setValidationError('New run name must use 1 to 64 letters, numbers, underscores or hyphens.');
       return;
     }
     if (trimmed === currentRunId) {
-      setValidationError('New Run ID must differ from the active run ID.');
+      setValidationError('New run name must be different from the current run.');
       return;
     }
     setValidationError(null);
@@ -50,7 +50,7 @@ export function ResetModal({
   return (
     <Modal
       open={open}
-      title="Reset Simulation Run"
+      title="Reset this run"
       onClose={onClose}
       footer={
         <>
@@ -58,27 +58,27 @@ export function ResetModal({
             Cancel
           </Button>
           <Button variant="danger" loading={busy} onClick={() => void handleConfirm()}>
-            Confirm Reset
+            Reset run
           </Button>
         </>
       }
     >
       <p style={{ color: 'var(--ink-body)' }}>
-        This clears all cases and the audit trace for run <strong className="mono">{currentRunId}</strong>.
-        Export the journal first if you need it.
+        This clears all cases for run <strong className="mono">{currentRunId}</strong>. Export the
+        journal first if you need it.
       </p>
 
       <Input
-        label="New Run ID"
+        label="New run name"
         mono
         value={newRunId}
         onChange={(e) => setNewRunId(e.target.value)}
         placeholder="e.g. demo2"
-        hint="Alphanumeric, underscore, or hyphen (must differ from current run ID)."
+        hint="Letters, numbers, underscores or hyphens (must differ from current run)."
       />
 
       <Select
-        label="Fixture"
+        label="Starting units"
         value={fixture}
         options={FIXTURE_OPTIONS}
         onChange={(val) => setFixture(val)}

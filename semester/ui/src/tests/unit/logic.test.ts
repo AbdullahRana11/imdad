@@ -4,6 +4,8 @@ import {
   formatSimClock,
   sortCasesForQueue,
 } from '../../lib/format';
+import { formatStraightLine, haversineKm } from '../../lib/geo';
+import { humanizeRule, plainUrgency } from '../../lib/plain';
 import { computePolicyDiffLite } from '../../lib/policyDiff';
 import type { CaseSnapshot, PolicyRuleMeta, UnitSnapshot } from '../../lib/schemas';
 
@@ -111,5 +113,22 @@ describe('computePolicyDiffLite', () => {
       'added:r_new',
       'removed:r_drop',
     ]);
+  });
+});
+
+describe('straight-line distance & plain language helpers', () => {
+  it('computes realistic Rawalpindi-Islamabad great-circle distance and plain label', () => {
+    const km = haversineKm([73.06, 33.61], [73.048, 33.684]);
+    expect(km).toBeGreaterThan(7);
+    expect(km).toBeLessThan(10);
+    expect(formatStraightLine(km)).toContain('km in a straight line');
+    expect(formatStraightLine(0.5)).toBe('under 1 km in a straight line');
+  });
+
+  it('humanizes rule names and urgencies cleanly without jargon', () => {
+    expect(humanizeRule('crash_with_entrapment_and_fire')).toBe('Crash with entrapment and fire');
+    expect(plainUrgency('prompt_review').label).toBe('Needs your review soon');
+    expect(plainUrgency('standard_review').label).toBe('Review when ready');
+    expect(plainUrgency('unknown').label).toBe('Not enough detail yet');
   });
 });

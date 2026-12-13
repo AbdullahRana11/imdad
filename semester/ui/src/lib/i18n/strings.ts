@@ -10,6 +10,8 @@ export interface UiStrings {
   navSystem: string;
   navSettings: string;
   navHelp: string;
+  viewPlain: string;
+  viewEngineer: string;
   connected: string;
   reconnecting: string;
   fixturesLabel: string;
@@ -31,77 +33,112 @@ export interface UiStrings {
   validate: string;
   activatePolicy: string;
   revertToActive: string;
+  tourTrigger: string;
+  whatIsThis: string;
+  chooseScenario: string;
+  nextStepEyebrow: string;
+  confirmLocationTitle: string;
+  reviewUnitsTitle: string;
+  whyTitle: string;
+  whatWeKnowTitle: string;
+  showLog: string;
+  hideLog: string;
+  openFullAudit: string;
 }
 
 const EN: UiStrings = {
   appName: 'Imdad',
-  simOnlyBadge: 'SIMULATION ONLY',
+  simOnlyBadge: 'Simulation only',
   footerDisclaimer:
-    'Imdad SE314 Educational Simulation. Fictional rosters, synthetic ETAs, offline symbolic IDRL engine. Not Rescue 1122 approved or connected to live dispatch.',
+    'Imdad SE314 Educational Simulation. Fictional units, synthetic response times, offline rule engine. Not approved by or connected to Rescue 1122 or any live dispatch.',
   navOperations: 'Operations',
-  navPolicy: 'Policy Editor',
-  navAudit: 'Audit Trace',
-  navSystem: 'System',
+  navPolicy: 'Rulebook editor',
+  navAudit: 'Audit trace',
+  navSystem: 'Menu',
   navSettings: 'Settings',
   navHelp: 'Help',
+  viewPlain: 'Plain',
+  viewEngineer: 'Engineer',
   connected: 'Connected',
-  reconnecting: 'Reconnecting (data may be stale)',
-  fixturesLabel: 'Scenario',
-  loadCompound: 'Load Compound',
-  loadThreshold: 'Load Threshold',
-  loadContention: 'Load Contention',
-  clockLabel: 'Simulated Clock',
+  reconnecting: 'Reconnecting (data may be out of date)',
+  fixturesLabel: 'Start a scenario',
+  loadCompound: 'Vehicle crash with fire & trapped people',
+  loadThreshold: '3 people injured (mass-casualty threshold)',
+  loadContention: 'Two incidents competing for units',
+  clockLabel: 'Simulated clock',
   play: 'Play',
   pause: 'Pause',
-  exportJournal: 'Export Journal',
+  exportJournal: 'Export journal',
   reset: 'Reset',
-  casesTitle: 'Active & Closed Cases',
-  noCaseSelected: 'No case selected',
-  emptyCaseGuidance:
-    'Load a simulation scenario or stream an incident via the Python facts bridge.',
-  suggestedBlockLabel: 'Suggested by Offline Symbolic Policy Agent, pending operator review',
-  fleetTitle: 'Simulated Fleet',
-  auditTitle: 'Audit Trace',
-  policySourceTitle: 'IDRL Policy Source',
-  validate: 'Validate',
-  activatePolicy: 'Activate Policy',
-  revertToActive: 'Revert to Active',
+  casesTitle: 'Cases',
+  noCaseSelected: 'No case yet',
+  emptyCaseGuidance: 'Start a scenario to see how Imdad turns a report into a suggestion.',
+  suggestedBlockLabel: 'Suggested by offline rulebook, waiting for your decision',
+  fleetTitle: 'Units',
+  auditTitle: 'Activity log',
+  policySourceTitle: 'Rulebook',
+  validate: 'Check rules',
+  activatePolicy: 'Use this rulebook',
+  revertToActive: 'Undo changes',
+  tourTrigger: 'Take the 1-minute tour',
+  whatIsThis: 'What is this?',
+  chooseScenario: 'Choose a scenario...',
+  nextStepEyebrow: 'Your next step',
+  confirmLocationTitle: 'Confirm the incident location',
+  reviewUnitsTitle: 'Review the suggested units',
+  whyTitle: 'Why this suggestion?',
+  whatWeKnowTitle: 'What we know about this incident',
+  showLog: 'Show activity log',
+  hideLog: 'Hide activity log',
+  openFullAudit: 'Open full audit trace',
 };
 
-// TODO(urdu-review): Human review required on all safety wording below (see TODO_URDU_REVIEW.md)
+// TODO(urdu-review): Human review required on every Urdu string below (see TODO_URDU_REVIEW.md)
 const UR: UiStrings = {
   appName: 'امداد',
-  simOnlyBadge: 'فقط سمولیشن (آزمائشی)',
+  simOnlyBadge: 'صرف سمولیشن',
   footerDisclaimer:
-    'امداد SE314 تعلیمی سمولیشن۔ فرضی فہرستیں، مصنوعی وقتِ آمد، آف لائن علامتی IDRL انجن۔ ریسکیو 1122 سے منظور شدہ یا حقیقی ڈسپیچ سے منسلک نہیں۔',
+    'امداد SE314 تعلیمی سمولیشن۔ فرضی یونٹس، مصنوعی وقتِ آمد، آف لائن رول انجن۔ ریسکیو 1122 یا کسی حقیقی ڈسپیچ سے منظور شدہ یا منسلک نہیں۔',
   navOperations: 'آپریشنز',
-  navPolicy: 'پالیسی ایڈیٹر',
+  navPolicy: 'رول بک ایڈیٹر',
   navAudit: 'آڈٹ ریکارڈ',
-  navSystem: 'نظام',
+  navSystem: 'مینیو',
   navSettings: 'ترتیبات',
   navHelp: 'مدد',
+  viewPlain: 'سادہ',
+  viewEngineer: 'انجینئر',
   connected: 'منسلک',
   reconnecting: 'دوبارہ رابطہ جاری (ڈیٹا پرانا ہو سکتا ہے)',
-  fixturesLabel: 'منظرنامہ',
-  loadCompound: 'کمپاؤنڈ لوڈ کریں',
-  loadThreshold: 'تھریش ہولڈ لوڈ کریں',
-  loadContention: 'کنٹینشن لوڈ کریں',
+  fixturesLabel: 'منظرنامہ شروع کریں',
+  loadCompound: 'آگ اور پھنسے افراد کے ساتھ ٹریفک حادثہ',
+  loadThreshold: 'تین زخمی افراد (بڑے حادثے کی حد)',
+  loadContention: 'یونٹس کے لیے دو واقعات کا مقابلہ',
   clockLabel: 'سمولیٹڈ گھڑی',
   play: 'چلائیں',
   pause: 'روکیں',
-  exportJournal: 'جرنل برآمد کریں',
+  exportJournal: 'جرنل محفوظ کریں',
   reset: 'ری سیٹ',
-  casesTitle: 'فعال اور بند کیسز',
-  noCaseSelected: 'کوئی کیس منتخب نہیں',
-  emptyCaseGuidance:
-    'سمولیشن منظرنامہ لوڈ کریں یا پائتھن برج کے ذریعے واقعہ بھیجیں۔',
-  suggestedBlockLabel: 'آف لائن علامتی پالیسی ایجنٹ کی تجویز، آپریٹر کے جائزے کے تحت',
-  fleetTitle: 'سمولیٹڈ فلیٹ',
-  auditTitle: 'آڈٹ ٹریس',
-  policySourceTitle: 'IDRL پالیسی سورس',
-  validate: 'تصدیق کریں',
-  activatePolicy: 'پالیسی فعال کریں',
-  revertToActive: 'فعال پالیسی پر واپس',
+  casesTitle: 'کیسز',
+  noCaseSelected: 'ابھی کوئی کیس نہیں',
+  emptyCaseGuidance: 'یہ دیکھنے کے لیے منظرنامہ شروع کریں کہ امداد رپورٹ کو تجویز میں کیسے بدلتا ہے۔',
+  suggestedBlockLabel: 'آف لائن رول بک کی تجویز، آپ کے فیصلے کی منتظر',
+  fleetTitle: 'یونٹس',
+  auditTitle: 'سرگرمی کا ریکارڈ',
+  policySourceTitle: 'رول بک',
+  validate: 'قواعد جانچیں',
+  activatePolicy: 'یہ رول بک استعمال کریں',
+  revertToActive: 'تبدیلیاں واپس لیں',
+  tourTrigger: '1 منٹ کی رہنمائی دیکھیں',
+  whatIsThis: 'یہ کیا ہے؟',
+  chooseScenario: 'منظرنامہ منتخب کریں...',
+  nextStepEyebrow: 'آپ کا اگلا قدم',
+  confirmLocationTitle: 'واقعے کا مقام کنفرم کریں',
+  reviewUnitsTitle: 'تجویز کردہ یونٹس کا جائزہ لیں',
+  whyTitle: 'یہ تجویز کیوں؟',
+  whatWeKnowTitle: 'اس واقعے کے بارے میں معلومات',
+  showLog: 'سرگرمی کا ریکارڈ دکھائیں',
+  hideLog: 'سرگرمی کا ریکارڈ چھپائیں',
+  openFullAudit: 'مکمل آڈٹ ریکارڈ دیکھیں',
 };
 
 export function getStrings(lang: Language): UiStrings {

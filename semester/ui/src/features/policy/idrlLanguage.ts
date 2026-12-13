@@ -58,16 +58,16 @@ export const idrlLanguage = StreamLanguage.define({
   },
 });
 
-/* Deliberate elevated "Pine Night" syntax highlight palette (AA+ verified on #071A14) */
+/* Deliberate dark Rulebook editor palette (AA+ verified on #07231A) */
 export const idrlPineNightHighlight = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: tags.keyword, color: '#8CF0BE', fontWeight: '700' },
-    { tag: tags.definitionKeyword, color: '#6FE3D2', fontWeight: '700' },
-    { tag: tags.propertyName, color: '#C6F26A', fontWeight: '600' },
-    { tag: tags.string, color: '#E5DEC9' },
-    { tag: tags.number, color: '#F0DFAE', fontWeight: '600' },
-    { tag: tags.comment, color: '#8BA399', fontStyle: 'italic' },
-    { tag: tags.operator, color: '#98B5A8' },
+    { tag: tags.keyword, color: '#BFEBD3', fontWeight: '700' },
+    { tag: tags.definitionKeyword, color: '#7FF0DC', fontWeight: '700' },
+    { tag: tags.propertyName, color: '#C9F35A', fontWeight: '600' },
+    { tag: tags.string, color: '#F0EAD6' },
+    { tag: tags.number, color: '#FFD66B', fontWeight: '600' },
+    { tag: tags.comment, color: '#9BB8AB', fontStyle: 'italic' },
+    { tag: tags.operator, color: '#BFEBD3' },
     { tag: tags.variableName, color: '#FFFFFF', fontWeight: '600' },
   ]),
 );
@@ -78,7 +78,7 @@ export const idrlPineNightTheme = EditorView.theme(
       height: '100%',
       fontSize: '14px',
       fontFamily: 'var(--font-code)',
-      backgroundColor: '#071A14',
+      backgroundColor: '#07231A',
       color: '#FFFFFF',
     },
     '.cm-scroller': {
@@ -87,24 +87,24 @@ export const idrlPineNightTheme = EditorView.theme(
       lineHeight: '1.65',
     },
     '.cm-gutters': {
-      backgroundColor: '#05140F',
-      color: '#8BA399',
-      borderRight: '1px solid rgba(140, 240, 190, 0.14)',
+      backgroundColor: '#051A13',
+      color: '#9BB8AB',
+      borderRight: '1px solid rgba(191, 235, 211, 0.16)',
       fontFamily: 'var(--font-code)',
     },
     '.cm-activeLineGutter': {
-      backgroundColor: '#0B2A21',
-      color: '#C6F26A',
+      backgroundColor: '#0C3A2B',
+      color: '#FFD66B',
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(25, 178, 107, 0.1)',
+      backgroundColor: 'rgba(70, 201, 138, 0.1)',
     },
     '.cm-cursor': {
-      borderLeftColor: '#6FE3D2',
+      borderLeftColor: '#7FF0DC',
       borderLeftWidth: '2px',
     },
     '.cm-selectionBackground, ::selection': {
-      backgroundColor: 'rgba(111, 227, 210, 0.24) !important',
+      backgroundColor: 'rgba(127, 240, 220, 0.24) !important',
     },
     '.cm-diagnostic-error': {
       borderBottom: '2px wavy #FF6B57',
@@ -118,10 +118,10 @@ export const idrlPineNightTheme = EditorView.theme(
       display: 'inline-block',
       marginLeft: '10px',
       padding: '1px 6px',
-      borderRadius: '2px',
-      border: '1px solid rgba(240, 223, 174, 0.4)',
-      backgroundColor: 'rgba(199, 154, 43, 0.16)',
-      color: '#F0DFAE',
+      borderRadius: '3px',
+      border: '1px solid rgba(255, 214, 107, 0.45)',
+      backgroundColor: 'rgba(242, 169, 0, 0.18)',
+      color: '#FFD66B',
       fontFamily: 'var(--font-mono)',
       fontSize: '11px',
       fontWeight: '600',
@@ -141,8 +141,8 @@ class PriorityBadgeWidget extends WidgetType {
   toDOM(): HTMLElement {
     const span = document.createElement('span');
     span.className = 'cm-priority-widget';
-    span.textContent = `P${this.priority}`;
-    span.title = `Rule precedence priority ${this.priority}`;
+    span.textContent = `Priority ${this.priority}`;
+    span.title = `Higher numbers are checked first (${this.priority})`;
     return span;
   }
 }

@@ -14,6 +14,7 @@ import {
   DefinitionList,
   EmptyState,
   ErrorState,
+  InlineHelp,
   Input,
   Kbd,
   SegmentedControl,
@@ -32,19 +33,19 @@ export default function StyleguidePage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 1120, width: '100%', margin: '0 auto' }}>
       <header style={{ paddingBottom: 16, borderBottom: '1px solid var(--hairline-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <span className="eyebrow">System Reference</span>
-          <h1 style={{ fontSize: '2.25rem', marginTop: 4 }}>Field Instrument Styleguide</h1>
+          <span className="eyebrow">Design system reference</span>
+          <h1 style={{ fontSize: '2.25rem', marginTop: 4 }}>Margalla Morning Styleguide</h1>
           <p style={{ color: 'var(--ink-muted)', marginTop: 4 }}>
-            Identity, tokens, urgency tags, status lamps, pipeline states, and hairline layout primitives.
+            Identity, urgency labels, status lamps, inline plain-English help, and hairline layout primitives.
           </p>
         </div>
-        <span className="brass-stamp">SIMULATION ONLY</span>
+        <span className="sim-mark">Simulation only</span>
       </header>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
-        <span className="eyebrow">Identity &amp; Meaningful Glyphs</span>
+        <span className="eyebrow">Identity &amp; meaningful icons</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
-          <div style={{ padding: '10px 16px', background: 'var(--pine-900)', borderRadius: 'var(--radius-control)' }}>
+          <div style={{ padding: '10px 16px', background: 'var(--green-900)', borderRadius: 'var(--radius-control)' }}>
             <AlifDewLogo variant="onDark" size={28} />
           </div>
           <AlifDewLogo variant="onLight" size={28} />
@@ -61,38 +62,44 @@ export default function StyleguidePage() {
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
-        <span className="eyebrow">Single Chip Style (UrgencyTag) &amp; StatusLamp</span>
+        <span className="eyebrow">Single Tag Style (UrgencyTag) &amp; StatusLamp</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <UrgencyTag tone="critical" label="Escalated alert" />
-          <UrgencyTag tone="high" label="Prompt review" wireCode="prompt_review" />
-          <UrgencyTag tone="standard" label="Standard review" wireCode="standard_review" />
-          <UrgencyTag tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
-          <UrgencyTag tone="info" label="Info" />
+          <UrgencyTag tone="critical" label="Needs attention now" />
+          <UrgencyTag tone="high" label="Needs your review soon" />
+          <UrgencyTag tone="standard" label="Review when ready" />
+          <UrgencyTag tone="unknown" label="Not enough detail yet" />
+          <UrgencyTag tone="info" label="Approved (simulated)" />
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'center' }}>
-          <StatusLamp tone="standard" label="AVAILABLE" />
-          <StatusLamp tone="high" label="HELD" />
-          <StatusLamp tone="info" label="ASSIGNED" />
-          <StatusLamp tone="unknown" label="OFFLINE" />
-          <StatusLamp tone="critical" label="BLOCKED: UNCONFIRMED_PIN" />
+          <StatusLamp tone="standard" label="Available" />
+          <StatusLamp tone="high" label="Reserved for C1" />
+          <StatusLamp tone="info" label="Approved" />
+          <StatusLamp tone="unknown" label="Offline" />
+          <StatusLamp tone="critical" label="Waiting for a location" />
         </div>
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
-        <span className="eyebrow">Controls &amp; Form Primitives (4px radius)</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <span className="eyebrow">Controls &amp; Inline Plain-English Help</span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           <Button variant="primary">Primary Action</Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="ghost">Ghost</Button>
           <Button variant="danger">Danger</Button>
-          <Button variant="danger-text">Close Case (danger-text)</Button>
-          <Button variant="primary" loading>Loading</Button>
+          <Button variant="danger-text">Close case</Button>
+          <Button variant="primary" loading>Saving</Button>
           <Button variant="secondary" disabled>Disabled</Button>
+          <InlineHelp
+            term="Reserved for you"
+            explanation="The system holds this unit for 2 minutes so no other report takes it while you decide."
+            example="Example: RWP-A1 reserved for C1."
+          />
         </div>
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, alignItems: 'end' }}>
-          <Input label="Run ID Input" mono defaultValue="demo1" />
+          <Input label="Run name" mono defaultValue="demo1" />
           <Select
-            label="Custom Zone Select"
+            label="Area select"
             value={sel}
             options={[
               { value: 'RWP', label: 'RWP' },
@@ -105,56 +112,28 @@ export default function StyleguidePage() {
             ariaLabel="Sample filter"
             value={seg}
             options={[
-              { value: 'a', label: 'Active', count: 3 },
-              { value: 'b', label: 'Closed', count: 1 },
-              { value: 'c', label: 'All', count: 4 },
+              { value: 'a', label: 'Active', count: 1 },
+              { value: 'b', label: 'Closed', count: 0 },
+              { value: 'c', label: 'All', count: 1 },
             ]}
             onChange={setSeg}
           />
-          <Switch checked={sw} onChange={setSw} label="Preference Toggle" />
-        </div>
-      </section>
-
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 20, borderBottom: '1px solid var(--hairline)' }}>
-        <span className="eyebrow">Pipeline Track States (Styleguide Specimen)</span>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          <div style={{ borderTop: '2px solid var(--signal-500)', paddingTop: 8 }}>
-            <StatusLamp tone="standard" label="1. FACTS READ (DONE)" />
-          </div>
-          <div style={{ borderTop: '2px solid var(--urgency-critical)', paddingTop: 8 }}>
-            <StatusLamp tone="critical" label="2. PIN (UNCONFIRMED_PIN)" />
-          </div>
-          <div style={{ borderTop: '2px solid var(--urgency-high)', paddingTop: 8 }}>
-            <StatusLamp tone="high" label="3. ROUTING (PENDING)" />
-          </div>
-          <div style={{ borderTop: '2px solid var(--urgency-info)', paddingTop: 8 }}>
-            <StatusLamp tone="info" label="4. OPERATOR REVIEW (ACTIVE)" />
-          </div>
+          <Switch checked={sw} onChange={setSw} label="Setting toggle" />
         </div>
       </section>
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <span className="eyebrow">Hairline Definition List &amp; States</span>
+        <span className="eyebrow">Definition List, Empty, Error &amp; Kbd</span>
         <DefinitionList
           items={[
-            { key: 'place', label: 'Place', value: 'Murree Road' },
-            { key: 'affected', label: 'Affected persons', value: 'Not specified', missing: true },
+            { key: 'place', label: 'Place', value: 'Not provided', missing: true, missingNote: 'Pick a zone before reserving units.' },
+            { key: 'hazards', label: 'Hazards', value: 'Fire reported, trapped people reported' },
           ]}
         />
-        <ErrorState
-          title="Stale Policy Conflict"
-          message="Active policy changed before activation."
-          details="HTTP 409 STALE_POLICY_HASH"
-          onRetry={() => {}}
-        />
-        <EmptyState
-          title="Empty Region Specimen"
-          description="Calm instructional empty state with direct trigger."
-          actions={<Button variant="primary" size="sm">Load Compound</Button>}
-        />
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span className="eyebrow">Shortcut badge</span>
-          <Kbd>Ctrl+K</Kbd>
+        <EmptyState title="No case yet" description="Start a scenario to watch Imdad suggest units." />
+        <ErrorState title="Connection error" message="Simulation server could not be reached." details="HTTP 503" />
+        <div>
+          <Kbd>Ctrl / Cmd + K</Kbd>
         </div>
       </section>
     </div>

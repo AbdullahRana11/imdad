@@ -337,3 +337,62 @@ export function Popover({
     </div>
   );
 }
+
+/**
+ * Small plain-English "What is this?" affordance (text link, never an icon-only button).
+ * Opens an accessible popover with a plain explanation and optional current-case example.
+ */
+export function InlineHelp({
+  term,
+  explanation,
+  example,
+  label = 'What is this?',
+}: {
+  term: string;
+  explanation: string;
+  example?: string;
+  label?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const popId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <span className="inline-help-root" ref={rootRef}>
+      <button
+        type="button"
+        className="inline-help-trigger"
+        aria-expanded={open}
+        aria-controls={popId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {label}
+      </button>
+      {open && (
+        <span id={popId} role="dialog" aria-label={term} className="inline-help-popover">
+          <strong className="inline-help-title">{term}</strong>
+          <span className="inline-help-body">{explanation}</span>
+          {example && <span className="inline-help-example">{example}</span>}
+        </span>
+      )}
+    </span>
+  );
+}

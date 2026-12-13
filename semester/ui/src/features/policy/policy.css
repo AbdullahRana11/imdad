@@ -1,19 +1,19 @@
-/* Policy Editor: Elevated Pine Night 60% Plate + 40% Hairline Precedence Ladder */
+/* Rulebook Editor: 60% Dark Code Editor + 40% Rules in Order */
 
 .policy-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
-  min-height: calc(100vh - 102px);
+  grid-template-columns: minmax(0, 1.48fr) minmax(360px, 1fr);
+  min-height: calc(100vh - 105px);
   align-items: stretch;
 }
 
 .policy-editor-col {
-  padding: 16px 20px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-height: 0;
-  max-height: calc(100vh - 102px);
+  max-height: calc(100vh - 105px);
 }
 
 .policy-outline-col {
@@ -21,15 +21,15 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100vh - 102px);
+  max-height: calc(100vh - 105px);
   overflow: hidden;
 }
 
 .policy-header-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -43,15 +43,15 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Deliberate Elevated Dark "Pine Night" Editor Plate */
+/* Deliberate dark Rulebook editor surface (the only dark surface in Light mode) */
 .pine-editor-plate {
   flex: 1 1 auto;
-  min-height: 420px;
-  background: var(--pine-950);
+  min-height: 400px;
+  background: var(--green-950);
   color: #ffffff;
   border-radius: var(--radius-plate);
   box-shadow: var(--shadow-plate);
-  border: 1px solid rgba(140, 240, 190, 0.22);
+  border: 1px solid rgba(191, 235, 211, 0.24);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -69,18 +69,18 @@
 
 .pine-statusbar {
   padding: 8px 16px;
-  border-top: 1px solid rgba(140, 240, 190, 0.16);
-  background: #05140f;
+  border-top: 1px solid rgba(191, 235, 211, 0.16);
+  background: #051a13;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.8);
 }
 
-/* Precedence Ladder Rail */
+/* Right pane: Rules in order */
 .outline-sticky-head {
   padding: 16px 18px 12px;
   border-bottom: 1px solid var(--hairline);
@@ -114,45 +114,48 @@
   font-family: inherit;
   font-size: 0.875rem;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .ladder-row {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
+  gap: 12px;
+  padding: 10px 10px;
   border-bottom: 1px solid var(--hairline);
 }
 
 .ladder-row.is-active {
-  background: var(--pine-900);
+  background: var(--green-900);
   color: #ffffff;
 }
 
 .ladder-row.is-active .ladder-sub {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .ladder-row.is-active .text-action-btn {
-  color: var(--signal-300);
+  color: var(--fresh-200);
 }
 
 .ladder-bar-track {
   height: 5px;
   border-radius: var(--radius-tag);
-  background: rgba(17, 124, 73, 0.16);
+  background: rgba(23, 164, 104, 0.18);
   overflow: hidden;
   margin-top: 4px;
 }
 
 .ladder-bar-fill {
   height: 100%;
-  background: var(--signal-500);
+  background: var(--fresh-500);
 }
 
 .ladder-sub {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--ink-muted);
 }
 
@@ -167,6 +170,6 @@
     border-inline-start: 0;
   }
   .pine-editor-plate {
-    min-height: 460px;
+    min-height: 440px;
   }
 }

@@ -1,11 +1,11 @@
 {
-  "name": "Imdad Dispatch Support Simulation",
+  "name": "Imdad (امداد) Dispatch Support Simulation",
   "short_name": "Imdad Sim",
-  "description": "Educational SE314 offline symbolic emergency dispatch support simulation.",
+  "description": "Offline, rule-based emergency dispatch support simulation for SE314. Educational simulation only.",
   "start_url": "/operations",
   "display": "standalone",
-  "background_color": "#F5F7F4",
-  "theme_color": "#0B2A21",
+  "background_color": "#FBFCFA",
+  "theme_color": "#0C3A2B",
   "icons": [
     {
       "src": "/favicon.svg",

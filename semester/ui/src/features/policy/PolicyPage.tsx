@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, CopyButton, Modal, StatusLamp } from '../../components/ui';
+import { Button, CopyButton, InlineHelp, Modal, StatusLamp } from '../../components/ui';
 import { formatShortHash } from '../../lib/format';
+import { humanizeRule } from '../../lib/plain';
 import { computePolicyDiffLite } from '../../lib/policyDiff';
+import type { Diagnostic } from '../../lib/schemas';
 import { useSettings } from '../../lib/settingsStore';
 import { useSim } from '../../lib/simStore';
 import { IdrlCodeEditor, type IdrlEditorHandle } from './IdrlCodeEditor';
 import './policy.css';
 
+function plainDiagnosticText(d: Diagnostic): string {
+  const code = d.code.toUpperCase();
+  if (code.includes('DUPLICATE')) return `Two rules use the same name on line ${d.line}. Each rule needs its own name.`;
+  if (code.includes('SYNTAX') || code.includes('PARSE')) return `There is a formatting problem on line ${d.line}. Click here to jump to it.`;
+  if (code.includes('NOTE_TOO_LONG')) return `The note on line ${d.line} is too long.`;
+  return `There is a rule problem on line ${d.line}. Click here to jump to that line.`;
+}
+
 export default function PolicyPage() {
-  const { strings } = useSettings();
+  const { settings, strings } = useSettings();
+  const isEngineer = settings.viewMode === 'engineer';
   const {
     world,
     selectedCaseId,
@@ -41,7 +52,7 @@ export default function PolicyPage() {
   const [confirmActivateOpen, setConfirmActivateOpen] = useState(false);
   const [confirmRevertOpen, setConfirmRevertOpen] = useState(false);
 
-  // Warn on tab close when unsaved edits exist
+  // Warn before closing tab when unsaved edits exist
   useEffect(() => {
     if (!policyDirty) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -52,7 +63,7 @@ export default function PolicyPage() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [policyDirty]);
 
-  // Support deep link /policy?rule=RULE_NAME from Operations Decision Slip
+  // Deep link /policy?rule=RULE_NAME from Case story links
   useEffect(() => {
     if (initialRuleParam && policyDraft) {
       const id = window.setTimeout(() => {
@@ -85,10 +96,10 @@ export default function PolicyPage() {
   );
 
   const stateLamp = (() => {
-    if (diagnostics.length > 0) return <StatusLamp tone="critical" label="INVALID" />;
-    if (!policyDirty && policyValid) return <StatusLamp tone="standard" label="CLEAN" />;
-    if (policyValid) return <StatusLamp tone="standard" label="VALID" />;
-    return <StatusLamp tone="high" label="MODIFIED" />;
+    if (diagnostics.length > 0) return <StatusLamp tone="critical" label="Has problems" />;
+    if (!policyDirty && policyValid) return <StatusLamp tone="standard" label="Unchanged" />;
+    if (policyValid) return <StatusLamp tone="standard" label="Ready" />;
+    return <StatusLamp tone="high" label="Edited" />;
   })();
 
   const canActivate =
@@ -100,28 +111,35 @@ export default function PolicyPage() {
 
   return (
     <div className="policy-shell">
-      {/* Left 60%: Pine Night CodeMirror 6 Elevated Plate */}
-      <section className="policy-editor-col" aria-label="IDRL policy editor workspace">
+      {/* Left ~60%: Dark Rulebook Editor */}
+      <section className="policy-editor-col" aria-label="Rulebook source editor">
         <div className="policy-header-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-            <div>
-              <span className="eyebrow">IDRL 1.1 Runtime</span>
-              <h1 style={{ fontSize: '1.5rem' }}>{strings.policySourceTitle}</h1>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h1 style={{ fontSize: '1.75rem' }}>{strings.policySourceTitle}</h1>
+              {stateLamp}
+              {policyDirty && (
+                <span style={{ fontSize: '0.875rem', color: 'var(--urgency-high-ink)', fontWeight: 600 }}>
+                  Unsaved changes
+                </span>
+              )}
             </div>
-            {stateLamp}
-            {policyDirty && (
-              <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--urgency-high-ink)', fontWeight: 600 }}>
-                Unsaved edits
-              </span>
-            )}
+            <p style={{ color: 'var(--ink-muted)', marginTop: 4, fontSize: '0.9375rem' }}>
+              These rules tell Imdad how to read a report and what to suggest. Higher numbers are checked first.{' '}
+              {isEngineer && <span className="mono">(IDRL 1.1)</span>}
+            </p>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="eyebrow">Active hash</span>
+            <InlineHelp
+              term="Rulebook version"
+              explanation="A short fingerprint of the exact rules in use. It changes whenever any rule is changed."
+              example={`Current version: ${formatShortHash(activePolicyHash, 8)}`}
+            />
             <CopyButton
               value={activePolicyHash || '-'}
-              label="active policy hash"
-              displayText={formatShortHash(activePolicyHash, 12)}
+              label="rulebook version"
+              displayText={formatShortHash(activePolicyHash, 8)}
               onDark={false}
             />
           </div>
@@ -145,10 +163,10 @@ export default function PolicyPage() {
             }}
           >
             <span>
-              <strong>Active policy changed externally.</strong> Reload active metadata without losing your draft.
+              <strong>Another change updated the active rulebook.</strong> Reload its summary while keeping your edits.
             </span>
             <Button variant="secondary" size="sm" onClick={() => void reloadExternalPolicyMetadata()}>
-              Reload Active Metadata (Keep Draft)
+              Reload active version
             </Button>
           </div>
         )}
@@ -208,33 +226,33 @@ export default function PolicyPage() {
           />
           <div className="pine-statusbar">
             <span>
-              Ln {cursorPos.line}, Col {cursorPos.col}
+              Line {cursorPos.line}, Col {cursorPos.col}
             </span>
-            <span>{activeRuleName ? `RULE ${activeRuleName}` : 'IDRL 1.1'}</span>
-            <span>hash {formatShortHash(candidateHash || activePolicyHash, 12)}</span>
+            <span>{activeRuleName ? humanizeRule(activeRuleName) : 'Rulebook language (IDRL)'}</span>
+            <span>version {formatShortHash(candidateHash || activePolicyHash, 8)}</span>
           </div>
         </div>
       </section>
 
-      {/* Right 40%: Hairline Rail with Diagnostics, DiffLite & Precedence Ladder */}
-      <aside className="policy-outline-col rail-surface" aria-label="Diagnostics and precedence ladder">
+      {/* Right ~40%: Rules in Order + Plain Diagnostics */}
+      <aside className="policy-outline-col rail-surface" aria-label="Rules in order and checks">
         <div className="outline-sticky-head">
           <div>
-            <span className="eyebrow">Diagnostics &amp; AST Outline</span>
-            <h2 style={{ fontSize: '1.25rem' }}>Ordered rule precedence</h2>
+            <span className="eyebrow">Checked top to bottom</span>
+            <h2 style={{ fontSize: '1.25rem' }}>Rules in order</h2>
           </div>
-          <span className="mono" style={{ fontSize: '0.875rem', fontWeight: 700 }}>
+          <span className="mono" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
             {outlineRules.length} rules
           </span>
         </div>
 
         <div className="outline-scroll">
-          {/* Diagnostics status line */}
+          {/* Plain + technical validation status */}
           {diagnostics.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-live="polite">
               <StatusLamp
                 tone="critical"
-                label={`${diagnostics.length} diagnostic error(s): click to jump`}
+                label={`${diagnostics.length} problem(s) found — click to jump`}
               />
               {diagnostics.map((d, idx) => (
                 <button
@@ -243,10 +261,11 @@ export default function PolicyPage() {
                   className="diag-item-btn"
                   onClick={() => editorRef.current?.jumpToLine(d.line, d.column)}
                 >
-                  <strong className="mono">
+                  <strong>{plainDiagnosticText(d)}</strong>
+                  <span className="mono" style={{ fontSize: '0.8125rem' }}>
                     [{d.stage} {d.line}:{d.column}] {d.code}
-                  </strong>
-                  {d.token ? ` near "${d.token}"` : ''}: {d.message}
+                    {d.token ? ` near "${d.token}"` : ''}: {d.message}
+                  </span>
                 </button>
               ))}
             </div>
@@ -255,16 +274,16 @@ export default function PolicyPage() {
               role="status"
               style={{
                 padding: '10px 12px',
-                borderInlineStart: '3px solid var(--signal-500)',
+                borderInlineStart: '3px solid var(--fresh-500)',
                 background: 'var(--paper)',
                 borderTop: '1px solid var(--hairline)',
                 borderRight: '1px solid var(--hairline)',
                 borderBottom: '1px solid var(--hairline)',
-                fontSize: '0.875rem',
+                fontSize: '0.9375rem',
               }}
             >
-              Valid IDRL policy (candidate hash{' '}
-              <span className="mono">{formatShortHash(candidateHash || activePolicyHash, 12)}</span>)
+              No problems found. Ready to use (version{' '}
+              <span className="mono">{formatShortHash(candidateHash || activePolicyHash, 8)}</span>).
             </div>
           ) : (
             <div
@@ -274,62 +293,61 @@ export default function PolicyPage() {
                 borderInlineStart: '3px solid var(--urgency-high)',
                 background: 'var(--urgency-high-tint)',
                 color: 'var(--urgency-high-ink)',
-                fontSize: '0.875rem',
+                fontSize: '0.9375rem',
               }}
             >
-              Draft edited. Run Validate to verify syntax and compile the AST.
+              You edited the rulebook. Click <strong>Check rules</strong> before using it.
             </div>
           )}
 
-          {/* Diff-Lite */}
-          <section aria-label="Rule diff summary">
-            <div className="eyebrow" style={{ marginBottom: 6 }}>
-              Diff-Lite vs Active
+          {/* What changed */}
+          <section aria-label="What changed">
+            <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 6 }}>
+              What changed
             </div>
             {diff.entries.length === 0 ? (
               <p style={{ fontSize: '0.875rem', color: 'var(--ink-muted)' }}>
-                No rule additions, removals, or priority changes relative to active policy.
+                No rules added, removed or re-ordered compared to the active rulebook.
               </p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div className="mono" style={{ fontSize: '0.8125rem', color: 'var(--ink)' }}>
-                  +{diff.addedCount} added, -{diff.removedCount} removed, {diff.changedCount} priority changed
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontSize: '0.875rem', color: 'var(--ink)' }}>
+                  {diff.addedCount} added, {diff.removedCount} removed, {diff.changedCount} priority changed
                 </div>
                 {diff.entries.map((entry) => (
                   <div
                     key={`${entry.kind}:${entry.name}`}
-                    className="mono"
                     style={{
-                      padding: '6px 9px',
+                      padding: '6px 10px',
                       borderRadius: 'var(--radius-control)',
                       background: 'var(--paper)',
                       border: '1px solid var(--hairline)',
-                      fontSize: '0.8125rem',
+                      fontSize: '0.875rem',
                     }}
                   >
-                    {entry.kind === 'added' && `+ RULE ${entry.name} (PRIORITY ${entry.newPriority})`}
-                    {entry.kind === 'removed' && `- RULE ${entry.name} (was PRIORITY ${entry.oldPriority})`}
+                    {entry.kind === 'added' && `Added "${humanizeRule(entry.name)}" (priority ${entry.newPriority})`}
+                    {entry.kind === 'removed' && `Removed "${humanizeRule(entry.name)}" (was priority ${entry.oldPriority})`}
                     {entry.kind === 'priority_changed' &&
-                      `~ ${entry.name}: PRIORITY ${entry.oldPriority} -> ${entry.newPriority}`}
+                      `Moved "${humanizeRule(entry.name)}" from priority ${entry.oldPriority} to ${entry.newPriority}`}
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          {/* Precedence Ladder */}
-          <section aria-label="Precedence ladder">
+          {/* Ordered Rule List */}
+          <section aria-label="Rules in order">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-              <span className="eyebrow">Precedence Ladder</span>
+              <span style={{ fontWeight: 600, fontSize: '0.9375rem' }}>All rules</span>
               {selectedCase && (
-                <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                  Case {selectedCase.caseId} triggers highlighted
+                <span style={{ fontSize: '0.8125rem', color: 'var(--brand)', fontWeight: 600 }}>
+                  Marking rules used on {selectedCase.caseId}
                 </span>
               )}
             </div>
 
             {outlineRules.length === 0 ? (
-              <p style={{ fontSize: '0.875rem', color: 'var(--ink-muted)' }}>No compiled rules.</p>
+              <p style={{ fontSize: '0.875rem', color: 'var(--ink-muted)' }}>No rules parsed yet.</p>
             ) : (
               <div style={{ borderTop: '1px solid var(--hairline-strong)' }}>
                 {outlineRules.map((r) => {
@@ -343,8 +361,8 @@ export default function PolicyPage() {
                       className={`ladder-row ${isActiveRow ? 'is-active' : ''}`}
                     >
                       <div>
-                        <div className="mono" style={{ fontSize: '0.875rem', fontWeight: 700 }}>
-                          P{r.priority}
+                        <div className="mono" style={{ fontSize: '0.875rem', fontWeight: 600 }}>
+                          {r.priority}
                         </div>
                         <div className="ladder-bar-track" aria-hidden="true">
                           <div className="ladder-bar-fill" style={{ width: `${pct}%` }} />
@@ -352,20 +370,13 @@ export default function PolicyPage() {
                       </div>
 
                       <div style={{ minWidth: 0 }}>
-                        <div
-                          className="mono"
-                          style={{
-                            fontSize: '0.875rem',
-                            fontWeight: 600,
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {r.name}
+                        <div style={{ fontSize: '0.9375rem', fontWeight: 600 }}>
+                          {humanizeRule(r.name)}
                         </div>
                         <div className="ladder-sub mono">
-                          Src #{r.sourceIndex}
-                          {isTriggered && selectedCase ? `  [TRIGGERED: ${selectedCase.caseId}]` : ''}
+                          {r.name}
+                          {isEngineer ? ` · #${r.sourceIndex}` : ''}
+                          {isTriggered && selectedCase ? ` · Used on ${selectedCase.caseId}` : ''}
                         </div>
                       </div>
 
@@ -377,7 +388,7 @@ export default function PolicyPage() {
                           editorRef.current?.jumpToRule(r.name);
                         }}
                       >
-                        Jump to source
+                        Show in editor
                       </button>
                     </div>
                   );
@@ -388,10 +399,10 @@ export default function PolicyPage() {
         </div>
       </aside>
 
-      {/* Activate Policy Confirmation Modal */}
+      {/* Activate Rulebook Modal */}
       <Modal
         open={confirmActivateOpen}
-        title="Activate Candidate Policy"
+        title="Use this rulebook?"
         onClose={() => setConfirmActivateOpen(false)}
         footer={
           <>
@@ -407,13 +418,13 @@ export default function PolicyPage() {
                 });
               }}
             >
-              Confirm Activation
+              Use this rulebook
             </Button>
           </>
         }
       >
         <p style={{ color: 'var(--ink-body)' }}>
-          Activating this policy updates the running simulation immediately and reevaluates all open cases.
+          This changes how the running simulation behaves. All open cases will be checked again under the updated rules.
         </p>
         <div
           className="mono"
@@ -428,24 +439,24 @@ export default function PolicyPage() {
             gap: 6,
           }}
         >
-          <div>Old hash: {formatShortHash(activePolicyHash, 16)}</div>
-          <div>New hash: {formatShortHash(candidateHash || activePolicyHash, 16)}</div>
+          <div>Current version: {formatShortHash(activePolicyHash, 12)}</div>
+          <div>New version: {formatShortHash(candidateHash || activePolicyHash, 12)}</div>
           <div>
-            Rules: {outlineRules.length} ({diff.addedCount} added, {diff.removedCount} removed,{' '}
-            {diff.changedCount} priority changed)
+            Total rules: {outlineRules.length} ({diff.addedCount} added, {diff.removedCount} removed,{' '}
+            {diff.changedCount} changed)
           </div>
         </div>
       </Modal>
 
-      {/* Revert Draft Confirmation Modal */}
+      {/* Undo Changes Confirmation Modal */}
       <Modal
         open={confirmRevertOpen}
-        title="Revert Unsaved Policy Edits"
+        title="Undo your changes?"
         onClose={() => setConfirmRevertOpen(false)}
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmRevertOpen(false)}>
-              Keep Editing
+              Keep editing
             </Button>
             <Button
               variant="danger"
@@ -454,13 +465,13 @@ export default function PolicyPage() {
                 setConfirmRevertOpen(false);
               }}
             >
-              Confirm Revert
+              Undo changes
             </Button>
           </>
         }
       >
         <p style={{ color: 'var(--ink-body)' }}>
-          Discard your local edits and restore the currently active policy ({formatShortHash(activePolicyHash, 12)})?
+          Throw away your edits and go back to the active rulebook (version {formatShortHash(activePolicyHash, 8)})?
         </p>
       </Modal>
     </div>

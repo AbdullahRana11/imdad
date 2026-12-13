@@ -1,20 +1,29 @@
-import { StatusLamp } from '../../components/ui';
-
 export default function PrivacyPage() {
   return (
-    <div style={{ maxWidth: 820, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <header style={{ paddingBottom: 14, borderBottom: '1px solid var(--hairline-strong)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
-        <div>
-          <span className="eyebrow">Legal Notice</span>
-          <h1 style={{ fontSize: '2rem', marginTop: 4 }}>Privacy Notice (Course Simulation)</h1>
-        </div>
-        <StatusLamp tone="info" label="TODO: COURSE TEAM SIGN-OFF" />
+    <div style={{ maxWidth: 760, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <header style={{ paddingBottom: 14, borderBottom: '1px solid var(--hairline-strong)' }}>
+        <span className="eyebrow">Legal notice placeholder</span>
+        <h1 style={{ fontSize: '2rem', marginTop: 4 }}>Privacy Notice</h1>
       </header>
+
+      <div
+        role="note"
+        style={{
+          padding: 14,
+          borderInlineStart: '3px solid var(--marigold-500)',
+          background: 'var(--marigold-100)',
+          color: 'var(--marigold-ink)',
+          borderRadius: 'var(--radius-control)',
+        }}
+      >
+        <strong>TODO (SE314 course team):</strong> Replace this placeholder with your institutional privacy review before distributing beyond class evaluation.
+      </div>
+
       <p>
-        Imdad SE314 runs strictly offline on loopback (<code className="code-mono">127.0.0.1</code>). No telemetry, analytics, user accounts, or real patient records are transmitted or persisted outside ephemeral browser UI preferences.
+        This offline simulation console runs locally on loopback ports with fictional units, synthetic travel times, and synthetic reports. It collects no user accounts, cookies, analytics, or real emergency caller data.
       </p>
-      <p style={{ color: 'var(--ink-muted)' }}>
-        <strong>TODO (Course Team):</strong> Confirm institutional data-handling wording before external coursework submission.
+      <p>
+        Interface preferences (Plain or Engineer detail level, language, light or night theme, row spacing, clock format) stay in browser <code className="code-mono">localStorage</code> on your machine only.
       </p>
     </div>
   );

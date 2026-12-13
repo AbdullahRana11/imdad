@@ -21,6 +21,7 @@ export function CommandBar({
   connected,
   lastUpdatedAt,
   onOpenPalette,
+  onOpenTour,
   ambientSlot,
 }: {
   runId: string;
@@ -30,13 +31,15 @@ export function CommandBar({
   connected: boolean;
   lastUpdatedAt: number | null;
   onOpenPalette: () => void;
+  onOpenTour: () => void;
   ambientSlot?: ReactNode;
 }) {
-  const { settings, strings } = useSettings();
+  const { settings, strings, updateSettings } = useSettings();
   const location = useLocation();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const formattedClock = formatSimClock(simNow, settings.timeFormat);
+  const isEngineer = settings.viewMode === 'engineer';
 
   return (
     <header className="cmd-bar">
@@ -47,11 +50,11 @@ export function CommandBar({
             <AlifDewLogo variant="onDark" size={26} />
           </Link>
 
-          <nav className="cmd-nav" aria-label="Primary simulation sections">
+          <nav className="cmd-nav" aria-label="Primary sections">
             <NavLink
               to="/operations"
               className={({ isActive }) =>
-                `cmd-tab ${isActive || location.pathname === '/' ? 'is-active' : ''}`
+                `cmd-tab ${isActive || location.pathname === '/' || location.pathname === '/fleet' ? 'is-active' : ''}`
               }
             >
               {strings.navOperations}
@@ -78,18 +81,30 @@ export function CommandBar({
                   aria-haspopup="menu"
                   onClick={toggle}
                 >
-                  <span>{strings.navSystem}</span>
+                  <span>{strings.navHelp}</span>
                   <ChevronIcon size={13} direction={open ? 'up' : 'down'} />
                 </button>
               )}
             >
               {(close) => (
                 <div role="menu">
-                  <Link to="/settings" className="popover-link" role="menuitem" onClick={close}>
-                    <span>{strings.navSettings}</span>
-                  </Link>
+                  <button
+                    type="button"
+                    className="popover-link"
+                    role="menuitem"
+                    style={{ width: '100%', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
+                    onClick={() => {
+                      close();
+                      onOpenTour();
+                    }}
+                  >
+                    <span>{strings.tourTrigger}</span>
+                  </button>
                   <Link to="/help" className="popover-link" role="menuitem" onClick={close}>
                     <span>{strings.navHelp}</span>
+                  </Link>
+                  <Link to="/settings" className="popover-link" role="menuitem" onClick={close}>
+                    <span>{strings.navSettings}</span>
                   </Link>
                   <Link to="/styleguide" className="popover-link" role="menuitem" onClick={close}>
                     <span>Styleguide</span>
@@ -101,40 +116,59 @@ export function CommandBar({
         </div>
 
         <div className="cmd-bar-right">
-          {/* Persistent Brass SIMULATION ONLY prototype stamp, visible at every breakpoint */}
-          <span className="brass-stamp" title="Offline educational simulation instrument">
-            {strings.simOnlyBadge}
-          </span>
+          {/* Plain / Engineer mode switch */}
+          <div className="mode-switch" role="group" aria-label="Detail view mode">
+            <button
+              type="button"
+              className="mode-switch-btn"
+              aria-pressed={!isEngineer}
+              onClick={() => updateSettings({ viewMode: 'plain' })}
+            >
+              {strings.viewPlain}
+            </button>
+            <button
+              type="button"
+              className="mode-switch-btn"
+              aria-pressed={isEngineer}
+              onClick={() => updateSettings({ viewMode: 'engineer' })}
+            >
+              {strings.viewEngineer}
+            </button>
+          </div>
 
-          {/* Unified single-cluster mono readout */}
-          <div className="readout-cluster" aria-label="Simulation telemetry readout">
+          {/* Compact telemetry readout */}
+          <div className="readout-cluster" aria-label="Simulation summary readout">
             <span>
-              <span className="readout-key">RUN</span>
-              <strong>{runId}</strong>
+              <span className="readout-key">Run</span>
+              <strong className="mono">{runId}</strong>
             </span>
             <span className="readout-sep" aria-hidden="true" />
-            <Tooltip text={`Raw simulated time: ${simNow} seconds`}>
+            <Tooltip text={`Simulated time: ${simNow} seconds`}>
               <span tabIndex={0}>
-                <span className="readout-key">T</span>
-                <strong>{formattedClock}</strong>
+                <span className="readout-key">Time</span>
+                <strong className="mono">{formattedClock}</strong>
               </span>
             </Tooltip>
             <span className="readout-sep" aria-hidden="true" />
-            <Tooltip text="Active policy SHA-256 hash identifying compiled IDRL rules.">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <span className="readout-key">POL</span>
+            <Tooltip text="A fingerprint of the exact rules in use. It changes whenever the rules change.">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span className="readout-key">{isEngineer ? 'Policy' : 'Version'}</span>
                 <CopyButton
                   value={policyHash || '-'}
-                  label="policy hash"
-                  displayText={formatShortHash(policyHash, 12)}
+                  label="rulebook version"
+                  displayText={formatShortHash(policyHash, 8)}
                 />
               </span>
             </Tooltip>
-            <span className="readout-sep" aria-hidden="true" />
-            <span>
-              <span className="readout-key">SEQ</span>
-              <strong>{seq}</strong>
-            </span>
+            {isEngineer && (
+              <>
+                <span className="readout-sep" aria-hidden="true" />
+                <span>
+                  <span className="readout-key">Seq</span>
+                  <strong className="mono">{seq}</strong>
+                </span>
+              </>
+            )}
             <span className="readout-sep" aria-hidden="true" />
             <ConnectionReadout
               connected={connected}
@@ -144,10 +178,15 @@ export function CommandBar({
             />
           </div>
 
+          {/* Persistent marigold "Simulation only" mark visible at every breakpoint */}
+          <span className="sim-mark" title="Offline educational simulation">
+            {strings.simOnlyBadge}
+          </span>
+
           <button
             type="button"
             className="cmd-palette-btn"
-            aria-label="Open Command Palette (Ctrl+K)"
+            aria-label="Open command search (Ctrl+K)"
             onClick={onOpenPalette}
           >
             Ctrl+K
@@ -156,6 +195,7 @@ export function CommandBar({
           <button
             type="button"
             className="cmd-more-btn cmd-mobile-status"
+            aria-label="Open simulation readout"
             onClick={() => setMobileDrawerOpen(true)}
           >
             <ClockIcon size={14} />
@@ -166,32 +206,32 @@ export function CommandBar({
 
       <Drawer
         open={mobileDrawerOpen}
-        title="Simulation Telemetry"
+        title="Simulation details"
         onClose={() => setMobileDrawerOpen(false)}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span className="eyebrow">Run ID</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="eyebrow">Run name</span>
             <strong className="mono">{runId}</strong>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span className="eyebrow">Clock</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="eyebrow">Simulated time</span>
             <strong className="mono">
               {formattedClock} ({simNow} s)
             </strong>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span className="eyebrow">Sequence</span>
-            <strong className="mono">{seq}</strong>
-          </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="eyebrow">Policy Hash</span>
+            <span className="eyebrow">Rulebook version</span>
             <CopyButton
               value={policyHash || '-'}
-              label="policy hash"
-              displayText={formatShortHash(policyHash, 12)}
+              label="rulebook version"
+              displayText={formatShortHash(policyHash, 10)}
               onDark={false}
             />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span className="eyebrow">Event number</span>
+            <strong className="mono">{seq}</strong>
           </div>
           <ConnectionReadout
             connected={connected}
@@ -199,15 +239,26 @@ export function CommandBar({
             connectedLabel={strings.connected}
             reconnectingLabel={strings.reconnecting}
           />
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setMobileDrawerOpen(false);
-              onOpenPalette();
-            }}
-          >
-            Open Command Palette
-          </Button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 6, borderTop: '1px solid var(--hairline)' }}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                onOpenTour();
+              }}
+            >
+              {strings.tourTrigger}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                onOpenPalette();
+              }}
+            >
+              Search commands
+            </Button>
+          </div>
         </div>
       </Drawer>
     </header>

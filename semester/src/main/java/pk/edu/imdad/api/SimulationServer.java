@@ -44,6 +44,8 @@ public final class SimulationServer implements AutoCloseable {
 
     private static final Pattern FONT_FILE_PATTERN = Pattern.compile("^/fonts/[A-Za-z0-9._-]+\\.woff2$");
     private static final Pattern ASSET_FILE_PATTERN = Pattern.compile("^/assets/[A-Za-z0-9._-]+\\.(js|css|svg|png|woff2)$");
+    private static final Pattern TILE_FILE_PATTERN = Pattern.compile("^/tiles/[A-Za-z0-9._-]+\\.pmtiles$");
+    private static final Pattern MAP_GLYPH_PATTERN = Pattern.compile("^/map/fonts/[A-Za-z0-9 _-]+/[0-9]+-[0-9]+\\.pbf$");
     private static final Set<String> SPA_ROUTES = Set.of(
             "/",
             "/index.html",
@@ -65,7 +67,9 @@ public final class SimulationServer implements AutoCloseable {
             "/favicon.svg", "/public/favicon.svg",
             "/apple-touch-icon.png", "/public/apple-touch-icon.png",
             "/icon-maskable.png", "/public/icon-maskable.png",
-            "/manifest.webmanifest", "/public/manifest.webmanifest"
+            "/og-image.png", "/public/og-image.png",
+            "/manifest.webmanifest", "/public/manifest.webmanifest",
+            "/robots.txt", "/public/robots.txt"
     );
 
     private final HttpServer server;
@@ -139,11 +143,11 @@ public final class SimulationServer implements AutoCloseable {
             }
 
             if (!path.startsWith("/sim/v1")) {
-                if (!"GET".equals(method)) {
+                if (!"GET".equals(method) && !"HEAD".equals(method)) {
                     sendError(ex, ErrorCode.NOT_FOUND, "Not found", path, List.of());
                     return;
                 }
-                serveStatic(ex, path);
+                serveStatic(ex, path, "HEAD".equals(method));
                 return;
             }
 
@@ -163,7 +167,7 @@ public final class SimulationServer implements AutoCloseable {
         }
     }
 
-    private void serveStatic(HttpExchange ex, String path) throws IOException {
+    private void serveStatic(HttpExchange ex, String path, boolean headOnly) throws IOException {
         String accept = ex.getRequestHeaders().getFirst("Accept");
         boolean wantsHtml = accept != null && accept.toLowerCase(Locale.ROOT).contains("text/html");
         boolean cleanBrowserRoute = !path.contains("..") && !path.contains(".") && !path.startsWith("/sim/");
@@ -176,7 +180,10 @@ public final class SimulationServer implements AutoCloseable {
         } else if (STATIC_ALLOWLIST.containsKey(path)) {
             resource = STATIC_ALLOWLIST.get(path);
             contentType = contentTypeForPath(path);
-        } else if (FONT_FILE_PATTERN.matcher(path).matches() || ASSET_FILE_PATTERN.matcher(path).matches()) {
+        } else if (FONT_FILE_PATTERN.matcher(path).matches()
+                || ASSET_FILE_PATTERN.matcher(path).matches()
+                || TILE_FILE_PATTERN.matcher(path).matches()
+                || MAP_GLYPH_PATTERN.matcher(path).matches()) {
             resource = "/public" + path;
             contentType = contentTypeForPath(path);
         } else {
@@ -193,6 +200,39 @@ public final class SimulationServer implements AutoCloseable {
             ex.getResponseHeaders().set("Content-Type", contentType);
             ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
             ex.getResponseHeaders().set("Referrer-Policy", "no-referrer");
+            ex.getResponseHeaders().set("Accept-Ranges", "bytes");
+            if (path.endsWith(".pmtiles") || path.endsWith(".pbf") || path.endsWith(".woff2")) {
+                ex.getResponseHeaders().set("Cache-Control", "public, max-age=86400");
+            }
+
+            String rangeHeader = ex.getRequestHeaders().getFirst("Range");
+            if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+                String spec = rangeHeader.substring("bytes=".length()).split(",")[0].trim();
+                int dash = spec.indexOf('-');
+                if (dash >= 0 && bytes.length > 0) {
+                    long start = dash == 0 ? 0 : Long.parseLong(spec.substring(0, dash));
+                    long end = dash == spec.length() - 1
+                            ? bytes.length - 1L
+                            : Math.min(bytes.length - 1L, Long.parseLong(spec.substring(dash + 1)));
+                    if (start >= 0 && start <= end && start < bytes.length) {
+                        int len = (int) (end - start + 1);
+                        ex.getResponseHeaders().set("Content-Range", "bytes " + start + "-" + end + "/" + bytes.length);
+                        ex.sendResponseHeaders(206, headOnly ? -1 : len);
+                        if (!headOnly) {
+                            try (OutputStream os = ex.getResponseBody()) {
+                                os.write(bytes, (int) start, len);
+                            }
+                        }
+                        return;
+                    }
+                }
+            }
+
+            if (headOnly) {
+                ex.getResponseHeaders().set("Content-Length", String.valueOf(bytes.length));
+                ex.sendResponseHeaders(200, -1);
+                return;
+            }
             ex.sendResponseHeaders(200, bytes.length);
             try (OutputStream os = ex.getResponseBody()) {
                 os.write(bytes);
@@ -215,6 +255,12 @@ public final class SimulationServer implements AutoCloseable {
         }
         if (path.endsWith(".woff2")) {
             return "font/woff2";
+        }
+        if (path.endsWith(".pmtiles") || path.endsWith(".pbf")) {
+            return "application/octet-stream";
+        }
+        if (path.endsWith(".txt")) {
+            return "text/plain; charset=utf-8";
         }
         if (path.endsWith(".webmanifest")) {
             return "application/manifest+json; charset=utf-8";

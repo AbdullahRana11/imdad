@@ -3,10 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, CommandPalette, type PaletteCommand } from '../components/ui';
 import { useSettings } from '../lib/settingsStore';
 import { useSim } from '../lib/simStore';
+import { ClockStrip } from './ClockStrip';
 import { CommandBar } from './CommandBar';
 import { ResetModal } from './ResetModal';
 import { ShortcutsModal } from './ShortcutsModal';
-import { TimeRulerBar } from './TimeRulerBar';
 import './shell.css';
 
 const CommandBarLight = lazy(() =>
@@ -14,6 +14,9 @@ const CommandBarLight = lazy(() =>
 );
 const HelpDewBackdrop = lazy(() =>
   import('../scenes/HelpDewBackdrop').then((m) => ({ default: m.HelpDewBackdrop })),
+);
+const GuidedTour = lazy(() =>
+  import('../features/tour/GuidedTour').then((m) => ({ default: m.GuidedTour })),
 );
 
 interface ShellProps {
@@ -31,7 +34,7 @@ export function Shell({
   fullBleed = false,
   children,
 }: ShellProps) {
-  const { strings } = useSettings();
+  const { settings, strings, updateSettings } = useSettings();
   const {
     world,
     connected,
@@ -50,8 +53,19 @@ export function Shell({
   const [resetOpen, setResetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const gPrefixRef = useRef(false);
   const gTimerRef = useRef<number>(0);
+
+  // Listen for tour triggers dispatched by HelpPage or EmptyState
+  useEffect(() => {
+    const onStartTour = () => {
+      navigate('/operations');
+      setTourOpen(true);
+    };
+    window.addEventListener('imdad:start-tour', onStartTour);
+    return () => window.removeEventListener('imdad:start-tour', onStartTour);
+  }, [navigate]);
 
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
@@ -109,20 +123,35 @@ export function Shell({
   const paletteCommands = useMemo<PaletteCommand[]>(
     () => [
       { id: 'nav-ops', section: 'Navigate', label: 'Go to Operations', shortcut: 'G O', run: () => navigate('/operations') },
-      { id: 'nav-pol', section: 'Navigate', label: 'Go to Policy Editor', shortcut: 'G P', run: () => navigate('/policy') },
-      { id: 'nav-aud', section: 'Navigate', label: 'Go to Audit Trace', shortcut: 'G A', run: () => navigate('/audit') },
+      { id: 'nav-pol', section: 'Navigate', label: 'Go to Rulebook editor', shortcut: 'G P', run: () => navigate('/policy') },
+      { id: 'nav-aud', section: 'Navigate', label: 'Go to Audit trace', shortcut: 'G A', run: () => navigate('/audit') },
       { id: 'nav-set', section: 'Navigate', label: 'Go to Settings', run: () => navigate('/settings') },
       { id: 'nav-hlp', section: 'Navigate', label: 'Go to Help & Glossary', run: () => navigate('/help') },
       { id: 'nav-sty', section: 'Navigate', label: 'Go to Styleguide', run: () => navigate('/styleguide') },
-      { id: 'sc-compound', section: 'Scenario', label: 'Load Compound Scenario', run: () => void loadScenario('compound') },
-      { id: 'sc-threshold', section: 'Scenario', label: 'Load Threshold Scenario', run: () => void loadScenario('threshold') },
-      { id: 'sc-contention', section: 'Scenario', label: 'Load Contention Scenario', run: () => void loadScenario('contention') },
-      { id: 'clk-1', section: 'Clock', label: 'Advance Clock +1 s', run: () => void tickClock(1) },
-      { id: 'clk-60', section: 'Clock', label: 'Advance Clock +60 s', run: () => void tickClock(60) },
-      { id: 'clk-120', section: 'Clock', label: 'Advance Clock +120 s', run: () => void tickClock(120) },
-      { id: 'open-keys', section: 'Help', label: 'Show Keyboard Shortcuts', shortcut: '?', run: () => setShortcutsOpen(true) },
+      {
+        id: 'mode-toggle',
+        section: 'View',
+        label: `Switch to ${settings.viewMode === 'plain' ? 'Engineer' : 'Plain'} view`,
+        run: () => updateSettings({ viewMode: settings.viewMode === 'plain' ? 'engineer' : 'plain' }),
+      },
+      {
+        id: 'open-tour',
+        section: 'Help',
+        label: 'Take the 1-minute guided tour',
+        run: () => {
+          navigate('/operations');
+          setTourOpen(true);
+        },
+      },
+      { id: 'sc-compound', section: 'Scenario', label: strings.loadCompound, run: () => void loadScenario('compound') },
+      { id: 'sc-threshold', section: 'Scenario', label: strings.loadThreshold, run: () => void loadScenario('threshold') },
+      { id: 'sc-contention', section: 'Scenario', label: strings.loadContention, run: () => void loadScenario('contention') },
+      { id: 'clk-1', section: 'Clock', label: 'Move simulated time forward +1 s', run: () => void tickClock(1) },
+      { id: 'clk-60', section: 'Clock', label: 'Move simulated time forward +1 min', run: () => void tickClock(60) },
+      { id: 'clk-120', section: 'Clock', label: 'Move simulated time forward +2 min', run: () => void tickClock(120) },
+      { id: 'open-keys', section: 'Help', label: 'Show keyboard shortcuts', shortcut: '?', run: () => setShortcutsOpen(true) },
     ],
-    [navigate, loadScenario, tickClock],
+    [navigate, loadScenario, tickClock, settings.viewMode, strings, updateSettings],
   );
 
   const runId = world?.runId ?? '-';
@@ -147,6 +176,10 @@ export function Shell({
         connected={connected}
         lastUpdatedAt={lastUpdatedAt}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenTour={() => {
+          navigate('/operations');
+          setTourOpen(true);
+        }}
         ambientSlot={
           <Suspense fallback={null}>
             <CommandBarLight />
@@ -156,17 +189,16 @@ export function Shell({
 
       {!connected && (
         <div className="stale-strip" role="status" aria-live="polite">
-          <span>{strings.reconnecting}. Live updates paused; displayed snapshot may be stale.</span>
+          <span>{strings.reconnecting}. Live updates paused.</span>
           <Button variant="secondary" size="sm" onClick={() => void refreshNow()}>
-            Retry Connection
+            Try again
           </Button>
         </div>
       )}
 
       {showControlBar && (
-        <TimeRulerBar
+        <ClockStrip
           simNow={simNow}
-          traces={world?.traces ?? []}
           connected={connected}
           playing={playing}
           busyAction={busyAction}
@@ -187,7 +219,7 @@ export function Shell({
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <Link to="/operations">{strings.navOperations}</Link>
             <span aria-hidden="true">/</span>
-            <span aria-current="page" style={{ color: 'var(--ink)', fontWeight: 700 }}>
+            <span aria-current="page" style={{ color: 'var(--ink)', fontWeight: 600 }}>
               {pageTitle}
             </span>
           </nav>
@@ -201,9 +233,9 @@ export function Shell({
           <span>{strings.footerDisclaimer}</span>
           <div className="footer-links">
             <Link to="/help">{strings.navHelp}</Link>
-            <Link to="/styleguide">Styleguide</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
+            <Link to="/styleguide">Styleguide</Link>
           </div>
         </div>
       </footer>
@@ -223,6 +255,18 @@ export function Shell({
         onClose={() => setPaletteOpen(false)}
         commands={paletteCommands}
       />
+
+      {tourOpen && (
+        <Suspense fallback={null}>
+          <GuidedTour
+            open={tourOpen}
+            onClose={() => {
+              setTourOpen(false);
+              updateSettings({ tourSeen: true });
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

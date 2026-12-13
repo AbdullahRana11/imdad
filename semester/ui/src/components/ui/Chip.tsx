@@ -94,6 +94,7 @@ export interface DefinitionEntry {
   label: string;
   value: ReactNode;
   missing?: boolean;
+  missingNote?: string;
 }
 
 export function DefinitionList({ items }: { items: readonly DefinitionEntry[] }) {
@@ -106,19 +107,18 @@ export function DefinitionList({ items }: { items: readonly DefinitionEntry[] })
             className={`def-val ${item.missing ? 'def-missing' : ''}`}
             style={{ margin: 0 }}
           >
-            {item.value}
-            {item.missing && (
+            <span>{item.value}</span>
+            {item.missing && item.missingNote && (
               <span
-                className="mono"
                 style={{
-                  marginInlineStart: 8,
-                  fontSize: '0.75rem',
+                  display: 'block',
+                  marginTop: 2,
+                  fontSize: '0.8125rem',
                   fontStyle: 'normal',
                   color: 'var(--ink-muted)',
-                  borderBottom: '1px dotted var(--ink-muted)',
                 }}
               >
-                missing
+                {item.missingNote}
               </span>
             )}
           </dd>

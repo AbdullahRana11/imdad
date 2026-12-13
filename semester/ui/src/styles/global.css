@@ -14,13 +14,11 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--page);
-  /* 2% subtle tactile paper grain on flat field surfaces only */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
   color: var(--ink-body);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
-  font-variation-settings: 'wght' 450, 'wdth' 100;
-  line-height: 1.5;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
 }
 
 [dir='rtl'] body,
@@ -48,10 +46,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.table-condensed {
-  font-variation-settings: 'wdth' 90;
-}
-
 h1,
 h2,
 h3,
@@ -59,17 +53,16 @@ h4 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.12;
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ink-muted);
 }
 
@@ -89,9 +82,9 @@ p {
   z-index: 2500;
   padding: 10px 16px;
   border-radius: var(--radius-control);
-  background: var(--pine-950);
+  background: var(--green-950);
   color: var(--on-dark);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   border: 2px solid var(--mist-teal);
 }
@@ -112,74 +105,57 @@ p {
   border: 0;
 }
 
-/* Exactly two elevated plate styles in the whole system */
-.plate-stage {
-  position: relative;
-  background: linear-gradient(155deg, var(--pine-950) 0%, var(--pine-900) 65%, var(--pine-800) 100%);
-  color: var(--on-dark);
-  border-radius: var(--radius-plate);
-  box-shadow: var(--shadow-plate);
-  border: 1px solid rgba(140, 240, 190, 0.16);
-  overflow: hidden;
-}
-
-.plate-slip {
+/* The sole elevated surface on Operations: Next Action block */
+.next-action-plate {
   position: relative;
   background: var(--paper);
   color: var(--ink-body);
   border-radius: var(--radius-plate);
   border: 1px solid var(--hairline-strong);
-  box-shadow: var(--shadow-slip);
-}
-
-/* Flat structural hairline panel (no rounded card shadow) */
-.flat-panel {
-  background: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-plate);
+  padding: 20px 22px;
 }
 
 .rail-surface {
   background-color: var(--rail);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* Brass hatched SIMULATION ONLY prototype stamp (AAA on light paper, overridden for dark header/theme) */
-.brass-stamp {
+/* Marigold hatched "Simulation only" mark (3px sharp corners, AAA contrast on light & dark) */
+.sim-mark {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: var(--radius-control);
-  border: 1px solid #9e7316;
-  background-color: rgba(199, 154, 43, 0.16);
+  border-radius: var(--radius-tag);
+  border: 1px solid var(--marigold-500);
+  background-color: var(--marigold-100);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
     transparent 5px,
-    rgba(158, 115, 22, 0.12) 5px,
-    rgba(158, 115, 22, 0.12) 7px
+    rgba(242, 169, 0, 0.16) 5px,
+    rgba(242, 169, 0, 0.16) 7px
   );
-  color: #5e4306;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  color: var(--marigold-ink);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-.cmd-bar .brass-stamp,
-[data-theme='dark'] .brass-stamp {
-  border-color: var(--brass-500);
-  background-color: rgba(199, 154, 43, 0.14);
+.cmd-bar .sim-mark,
+[data-theme='dark'] .sim-mark {
+  border-color: var(--marigold-500);
+  background-color: rgba(242, 169, 0, 0.16);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent,
     transparent 5px,
-    rgba(240, 223, 174, 0.12) 5px,
-    rgba(240, 223, 174, 0.12) 7px
+    rgba(255, 214, 107, 0.14) 5px,
+    rgba(255, 214, 107, 0.14) 7px
   );
-  color: var(--brass-200);
+  color: var(--marigold-300);
 }
 
 .pattern-offline {
@@ -187,25 +163,25 @@ p {
     -45deg,
     transparent,
     transparent 6px,
-    rgba(93, 111, 102, 0.12) 6px,
-    rgba(93, 111, 102, 0.12) 8px
+    rgba(94, 112, 104, 0.12) 6px,
+    rgba(94, 112, 104, 0.12) 8px
   );
 }
 
-@keyframes critical-swell-once {
+@keyframes urgent-pulse-once {
   0% {
-    box-shadow: 0 0 0 0 rgba(226, 67, 47, 0.38);
+    box-shadow: 0 0 0 0 rgba(217, 65, 43, 0.36);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(226, 67, 47, 0.14);
+    box-shadow: 0 0 0 6px rgba(217, 65, 43, 0.14);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(226, 67, 47, 0);
+    box-shadow: 0 0 0 0 rgba(217, 65, 43, 0);
   }
 }
 
 .attention-once {
-  animation: critical-swell-once 1.2s var(--ease-cmd) 1;
+  animation: urgent-pulse-once 1.2s var(--ease-cmd) 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

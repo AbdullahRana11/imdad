@@ -39,6 +39,9 @@ export default defineConfig({
           return 'assets/[name]-[hash][extname]';
         },
         manualChunks(id) {
+          if (id.includes('maplibre-gl') || id.includes('pmtiles')) {
+            return 'map';
+          }
           if (id.includes('@codemirror') || id.includes('@lezer')) {
             return 'codemirror';
           }

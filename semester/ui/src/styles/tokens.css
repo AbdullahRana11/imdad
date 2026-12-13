@@ -1,144 +1,159 @@
-/* Field Instrument Design Tokens — Imdad (امداد) SE314 Simulation */
+/* Margalla Morning design tokens. Imdad (امداد) SE314 educational simulation.
+   Components must use these variables only, never raw hex values. */
 
 :root {
-  /* Cool neutral page, rail, and slip surfaces */
-  --page: #F5F7F4;
-  --rail: #EEF2EE;
-  --paper: #FFFFFF;
-  --hairline: #D7DFD8;
-  --hairline-strong: #B9C6BC;
+  /* Page and structure: soft off-white, never pure white, cream or green wash */
+  --page: #fbfcfa;
+  --rail: #f1f5f0;
+  --paper: #ffffff; /* Next action block, modals, popovers only */
+  --hairline: #dce4dc;
+  --hairline-strong: #bfccbf;
 
-  /* Pine (brand depth, Stage plate, Command bar) */
-  --pine-950: #071A14;
-  --pine-900: #0B2A21;
-  --pine-800: #103D30;
-  --pine-700: #17543F;
-  --pine-600: #1F6F52;
+  /* Margalla green (brand) */
+  --green-950: #07231a;
+  --green-900: #0c3a2b;
+  --green-800: #115240;
+  --green-700: #166a50; /* links, active states */
+  --green-600: #1b8562;
 
-  /* Signal greens (availability, actions, stage gauges) */
-  --signal-500: #19B26B;
-  --signal-600: #12985A;
-  --signal-700: #117C49;
-  --signal-400: #3DD68C;
-  --signal-300: #8CF0BE;
-  --signal-100: #DDF7EA;
+  /* Fresh green (availability, graphics). Text on it must use the ink tokens below. */
+  --fresh-500: #17a468;
+  --fresh-400: #46c98a;
+  --fresh-200: #bfebd3;
+  --fresh-100: #e3f6ec;
+  /* AA-verified primary button fill (white text 5.3:1). #17A468 and #138A57 both fail AA with white. */
+  --fresh-action: #117a4d;
+  --fresh-action-hover: #0c6340;
 
-  /* Light accents (rare) */
-  --lime-glint: #C6F26A;
-  --mist-teal: #6FE3D2;
+  /* Marigold (human attention, the simulation mark, the next action accent) */
+  --marigold-500: #f2a900;
+  --marigold-300: #ffd66b;
+  --marigold-100: #fff4d1;
+  --marigold-ink: #5a3d00;
 
-  /* Brass (identity of "simulation" ONLY) */
-  --brass-500: #C79A2B;
-  --brass-200: #F0DFAE;
-  --brass-ink: #4A3604;
+  /* Urgency: used ONLY for urgency and alerts, always with a text label and a shape */
+  --urgency-critical: #d9412b;
+  --urgency-critical-tint: #fce8e3;
+  --urgency-critical-ink: #7a150b;
+  --urgency-high: #d98a0b;
+  --urgency-high-tint: #fff0d4;
+  --urgency-high-ink: #5e3800;
+  --urgency-standard: #17a468;
+  --urgency-standard-tint: #e3f6ec;
+  --urgency-standard-ink: #064c2c;
+  --urgency-unknown: #5e7068;
+  --urgency-unknown-tint: #ecf0ec;
+  --urgency-unknown-ink: #232c28;
+  --urgency-info: #1b8db5;
+  --urgency-info-tint: #e2f2f8;
+  --urgency-info-ink: #0a465c;
 
-  /* Urgency scale — used ONLY for urgency & alerts, always paired with shape + label */
-  --urgency-critical: #E2432F;
-  --urgency-critical-tint: #FCE9E5;
-  --urgency-critical-ink: #7A150B;
-  --urgency-high: #E99A0C;
-  --urgency-high-tint: #FFF1D6;
-  --urgency-high-ink: #623B00;
-  --urgency-standard: #19B26B;
-  --urgency-standard-tint: #DDF7EA;
-  --urgency-standard-ink: #064C2C;
-  --urgency-unknown: #5D6F66;
-  --urgency-unknown-tint: #EAEFEB;
-  --urgency-unknown-ink: #232C28;
-  --urgency-info: #1C93BD;
-  --urgency-info-tint: #E3F3F9;
-  --urgency-info-ink: #0A465C;
+  /* Text (AA verified on --page and --rail) */
+  --ink: #0a231a;
+  --ink-body: #28403a;
+  --ink-muted: #566b62;
+  --brand: var(--green-700);
+  --brand-hover: var(--green-900);
+  --on-dark: #ffffff;
+  --on-dark-muted: rgba(255, 255, 255, 0.78);
+  --focus: #0e7c86;
+  --mist-teal: #7ff0dc;
 
-  /* Text tokens (WCAG AA verified across --page, --rail, --paper) */
-  --ink: #0A1F18;
-  --ink-body: #27403A;
-  --ink-muted: #566B62;
-  --brand: #117C49;
-  --brand-hover: #0B2A21;
-  --on-dark: #FFFFFF;
-  --on-dark-muted: rgba(255, 255, 255, 0.74);
+  --btn-primary-bg: var(--fresh-action);
+  --btn-primary-bg-hover: var(--fresh-action-hover);
+  --btn-primary-ink: #ffffff;
+  --btn-primary-border: var(--fresh-action-hover);
 
-  /* Primary interactive surface (white text on #117C49 = 5.19:1 AA) */
-  --btn-primary-bg: var(--signal-700);
-  --btn-primary-bg-hover: var(--pine-700);
-  --btn-primary-ink: #FFFFFF;
-  --btn-primary-border: var(--pine-700);
+  /* Legacy aliases so shared components keep working while the palette changes */
+  --pine-950: var(--green-950);
+  --pine-900: var(--green-900);
+  --pine-800: var(--green-800);
+  --pine-700: var(--green-700);
+  --pine-600: var(--green-600);
+  --signal-700: var(--fresh-action);
+  --signal-600: var(--fresh-action);
+  --signal-500: var(--fresh-500);
+  --signal-400: var(--fresh-400);
+  --signal-300: var(--fresh-200);
+  --signal-100: var(--fresh-100);
+  --brass-500: var(--marigold-500);
+  --brass-200: var(--marigold-300);
+  --brass-ink: var(--marigold-ink);
+  --lime-glint: #c9f35a;
 
   /* Fonts */
-  --font-display: 'Mona Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-ui: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-code: var(--font-mono);
   --font-urdu: 'Noto Nastaliq Urdu', system-ui, sans-serif;
 
-  /* Role-mixed radii */
-  --radius-tag: 2px;
-  --radius-control: 4px;
+  /* Radius by role */
+  --radius-tag: 3px;
+  --radius-control: 6px;
   --radius-plate: 14px;
   --radius-lamp: 9999px;
 
-  /* Elevation strictly reserved for the 2 elevated plates + modals/popovers */
-  --shadow-plate: 0 2px 5px rgba(11, 42, 33, 0.12), 0 18px 40px rgba(11, 42, 33, 0.10);
-  --shadow-slip: 0 2px 6px rgba(11, 42, 33, 0.08), 0 14px 32px rgba(11, 42, 33, 0.10);
-  --shadow-modal: 0 6px 20px rgba(7, 26, 20, 0.16), 0 24px 56px rgba(7, 26, 20, 0.12);
+  /* Shadows only on the Next action block, modals and map popovers (green-900 tinted) */
+  --shadow-plate: 0 1px 3px rgba(12, 58, 43, 0.1), 0 16px 36px rgba(12, 58, 43, 0.09);
+  --shadow-slip: 0 1px 3px rgba(12, 58, 43, 0.1), 0 14px 30px rgba(12, 58, 43, 0.09);
+  --shadow-modal: 0 4px 14px rgba(12, 58, 43, 0.12), 0 22px 50px rgba(12, 58, 43, 0.14);
 
-  /* Focus ring */
-  --focus-ring: 2px solid var(--mist-teal);
+  --focus-ring: 2px solid var(--focus);
   --focus-offset: 2px;
 
-  /* Layout metrics */
   --cmdbar-height: 56px;
-  --rulerbar-height: 72px;
-  --space-panel: 16px;
-  --space-row-y: 9px;
+  --rulerbar-height: 64px;
+  --space-panel: 20px;
+  --space-row-y: 11px;
 
-  /* Motion */
   --ease-cmd: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
   --dur-med: 220ms;
 }
 
 [data-density='compact'] {
-  --space-panel: 12px;
-  --space-row-y: 6px;
+  --space-panel: 14px;
+  --space-row-y: 7px;
 }
 
-/* Optional Night Shift theme via the same CSS tokens */
+/* Night theme, same tokens */
 [data-theme='dark'] {
-  --page: #071A14;
-  --rail: #0B2A21;
-  --paper: #0F3429;
-  --hairline: #17543F;
-  --hairline-strong: #257056;
+  --page: #07231a;
+  --rail: #0a2d22;
+  --paper: #0f3a2d;
+  --hairline: #1a5240;
+  --hairline-strong: #286b55;
 
-  --ink: #FFFFFF;
-  --ink-body: #D6E7DF;
-  --ink-muted: #98B5A8;
-  --brand: #3DD68C;
-  --brand-hover: #8CF0BE;
+  --ink: #ffffff;
+  --ink-body: #d6e7df;
+  --ink-muted: #9bb8ab;
+  --brand: #46c98a;
+  --brand-hover: #bfebd3;
+  --focus: #7ff0dc;
 
-  /* Dark ink #071A14 on signal-500 #19B26B = 5.9:1 AA */
-  --btn-primary-bg: var(--signal-500);
-  --btn-primary-bg-hover: var(--signal-400);
-  --btn-primary-ink: #071A14;
-  --btn-primary-border: var(--signal-400);
+  --btn-primary-bg: var(--fresh-500);
+  --btn-primary-bg-hover: var(--fresh-400);
+  --btn-primary-ink: #07231a;
+  --btn-primary-border: var(--fresh-400);
 
-  --urgency-critical: #FF6B57;
-  --urgency-critical-tint: #45150E;
-  --urgency-critical-ink: #FFDAD4;
-  --urgency-high: #F5AC28;
+  --urgency-critical: #ff6b57;
+  --urgency-critical-tint: #45150e;
+  --urgency-critical-ink: #ffdad4;
+  --urgency-high: #f5ac28;
   --urgency-high-tint: #402904;
-  --urgency-high-ink: #FFE8BF;
-  --urgency-standard: #3DD68C;
-  --urgency-standard-tint: #093B25;
-  --urgency-standard-ink: #D4FAEA;
-  --urgency-unknown: #98B5A8;
-  --urgency-unknown-tint: #10352A;
-  --urgency-unknown-ink: #E6F0EC;
-  --urgency-info: #4CC1EB;
-  --urgency-info-tint: #0B3342;
-  --urgency-info-ink: #D4F1FC;
+  --urgency-high-ink: #ffe8bf;
+  --urgency-standard: #46c98a;
+  --urgency-standard-tint: #093b25;
+  --urgency-standard-ink: #d4faea;
+  --urgency-unknown: #9bb8ab;
+  --urgency-unknown-tint: #10352a;
+  --urgency-unknown-ink: #e6f0ec;
+  --urgency-info: #4cc1eb;
+  --urgency-info-tint: #0b3342;
+  --urgency-info-ink: #d4f1fc;
 
   --shadow-plate: 0 4px 12px rgba(0, 0, 0, 0.35), 0 20px 44px rgba(0, 0, 0, 0.25);
-  --shadow-slip: 0 4px 12px rgba(0, 0, 0, 0.30), 0 18px 36px rgba(0, 0, 0, 0.22);
+  --shadow-slip: 0 4px 12px rgba(0, 0, 0, 0.3), 0 18px 36px rgba(0, 0, 0, 0.22);
   --shadow-modal: 0 10px 30px rgba(0, 0, 0, 0.48);
 }

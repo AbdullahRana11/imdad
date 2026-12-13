@@ -13,6 +13,13 @@ if (!window.matchMedia) {
   });
 }
 
+if (typeof window.URL.createObjectURL !== 'function') {
+  window.URL.createObjectURL = () => 'blob:mock-worker';
+}
+if (typeof window.URL.revokeObjectURL !== 'function') {
+  window.URL.revokeObjectURL = () => {};
+}
+
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }

@@ -1,32 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildTimeRulerTicks,
-  computeZoneHops,
-  deriveCasePipeline,
-} from '../../lib/pipeline';
+  buildWhy,
+  caseHeadline,
+  deriveNextAction,
+  deriveProgress,
+  plainTrace,
+} from '../../lib/plain';
 import type { Binding, CaseSnapshot, Trace } from '../../lib/schemas';
 
-const HASH = 'a'.repeat(64);
+const HASH = '7e5d0e548565b114379d8b43c9f57e5164c7596e42b44c2bcf98a034c5e57d62';
 
 function makeCase(overrides: Partial<CaseSnapshot> = {}): CaseSnapshot {
   return {
     caseId: 'C1',
     revision: 1,
     facts: {
-      tags: ['crash'],
-      hazards: { injury: 'reported', fire: 'unknown', trapped: 'unknown' },
-      affected: 2,
-      placeText: 'Murree Road',
-      evidenceFields: ['tags.crash'],
+      tags: ['crash', 'fire'],
+      hazards: { injury: 'unknown', fire: 'reported', trapped: 'reported' },
+      affected: null,
+      placeText: null,
+      evidenceFields: ['tags.crash', 'hazards.fire', 'hazards.trapped'],
       flags: [],
     },
     pin: null,
     decision: {
       action: 'suggest_dispatch',
       urgency: 'prompt_review',
-      resources: ['ambulance'],
-      rules: ['crash_with_injury'],
-      notes: [],
+      resources: ['ambulance', 'fire', 'rescue'],
+      rules: ['crash_with_entrapment_and_fire', 'unlocated_emergency_clarify'],
+      notes: ['Compound vehicle crash with active fire and trapped occupants.'],
       policyHash: HASH,
       factsRevision: 1,
     },
@@ -40,45 +42,23 @@ function makeCase(overrides: Partial<CaseSnapshot> = {}): CaseSnapshot {
   };
 }
 
-describe('deriveCasePipeline', () => {
-  it('marks Pin confirmed as blocked with UNCONFIRMED_PIN when pin is missing', () => {
-    const c = makeCase({ phase: 'needs_pin', pin: null });
-    const trace: Trace = {
-      seq: 1,
-      eventId: 'e1',
-      caseId: 'C1',
-      cycleId: 1,
-      factsRevision: 1,
-      policyHash: HASH,
-      matchedRules: ['crash_with_injury'],
-      proposedEffects: [],
-      actualChanges: [],
-      rejectedReasons: ['UNCONFIRMED_PIN'],
-      oldUnitId: null,
-      newUnitId: null,
-      logicalTime: 0,
-    };
-
-    const steps = deriveCasePipeline(c, [], [trace]);
-    expect(steps.map((s) => `${s.id}:${s.status}`)).toEqual([
-      'facts:done',
-      'pin:blocked',
-      'routing:pending',
-      'suggestion:pending',
-      'review:pending',
+describe('plain story step derivation & explanations', () => {
+  it('blocks step 2 (Location confirmed) and sets next action to confirm_location when pin is missing', () => {
+    const c = makeCase();
+    const steps = deriveProgress(c, []);
+    expect(steps.map((s) => `${s.number}:${s.state}`)).toEqual([
+      '1:done',
+      '2:blocked',
+      '3:upcoming',
+      '4:upcoming',
     ]);
-    expect(steps[1]?.blockerCode).toBe('UNCONFIRMED_PIN');
+    expect(deriveNextAction(c, [])).toEqual({ kind: 'confirm_location' });
   });
 
-  it('marks Operator review as active when unit binding is held', () => {
+  it('activates step 4 (Your decision) with review_units when units are reserved', () => {
     const c = makeCase({
       phase: 'held',
-      pin: { zoneId: 'RWP', lon: 73.05, lat: 33.61, confirmed: true },
-      candidates: {
-        ambulance: [
-          { unitId: 'RWP-A1', homeZone: 'RWP', capability: 'ambulance', etaSeconds: 240, eligible: true, exclusionReason: null },
-        ],
-      },
+      pin: { zoneId: 'RWP', lon: 73.06, lat: 33.61, confirmed: true },
     });
     const binding: Binding = {
       id: 'B-1',
@@ -93,63 +73,59 @@ describe('deriveCasePipeline', () => {
       etaSeconds: 240,
     };
 
-    const steps = deriveCasePipeline(c, [binding], []);
-    expect(steps.map((s) => `${s.id}:${s.status}`)).toEqual([
-      'facts:done',
-      'pin:done',
-      'routing:done',
-      'suggestion:done',
-      'review:active',
+    const steps = deriveProgress(c, [binding]);
+    expect(steps.map((s) => `${s.number}:${s.state}`)).toEqual([
+      '1:done',
+      '2:done',
+      '3:done',
+      '4:current',
     ]);
+    const next = deriveNextAction(c, [binding]);
+    expect(next.kind).toBe('review_units');
   });
 
-  it('marks Suggestion ready as blocked on HOLD_EXPIRED when paused', () => {
-    const c = makeCase({
-      phase: 'paused',
-      pin: { zoneId: 'RWP', lon: 73.05, lat: 33.61, confirmed: true },
-      candidates: { ambulance: [] },
-      alerts: [{ code: 'HOLD_EXPIRED', caseId: 'C1', message: 'Expired at 120s', createdAt: 120, missingCapabilities: [] }],
-    });
-    const steps = deriveCasePipeline(c, [], []);
-    expect(steps[3]?.status).toBe('blocked');
-    expect(steps[3]?.blockerCode).toBe('HOLD_EXPIRED');
+  it('builds caseHeadline only from real facts and falls back to Case ID', () => {
+    expect(caseHeadline(makeCase())).toBe('Vehicle crash with fire and trapped people');
+    expect(
+      caseHeadline(
+        makeCase({
+          facts: {
+            tags: [],
+            hazards: { injury: 'unknown', fire: 'unknown', trapped: 'unknown' },
+            affected: null,
+            placeText: null,
+            evidenceFields: [],
+            flags: [],
+          },
+        }),
+      ),
+    ).toBe('Case C1');
   });
-});
 
-describe('computeZoneHops', () => {
-  it('computes shortest synthetic graph hops and omits disconnected ISO', () => {
-    const hops = computeZoneHops('RWP');
-    expect(hops).toEqual({ RWP: 0, SAD: 1, SAT: 1, CHK: 2, ISB: 2 });
-    expect(hops.ISO).toBeUndefined();
+  it('builds plain sentences linking triggered rules in Why this suggestion', () => {
+    const why = buildWhy(makeCase());
+    expect(why.length).toBeGreaterThanOrEqual(2);
+    expect(why.some((line) => line.parts.some((p) => 'rule' in p && p.rule === 'crash_with_entrapment_and_fire'))).toBe(true);
   });
-});
 
-describe('buildTimeRulerTicks', () => {
-  it('adapts interval cleanly from 1s to 10s to 60s and marks blocked events', () => {
-    const tShort = buildTimeRulerTicks(5, []);
-    expect(tShort.stepSeconds).toBe(1);
-
-    const tMed = buildTimeRulerTicks(65, []);
-    expect(tMed.stepSeconds).toBe(10);
-
-    const tLong = buildTimeRulerTicks(180, [
-      {
-        seq: 1,
-        eventId: 'e1',
-        caseId: 'C1',
-        cycleId: 1,
-        factsRevision: 1,
-        policyHash: HASH,
-        matchedRules: [],
-        proposedEffects: [],
-        actualChanges: [],
-        rejectedReasons: ['UNCONFIRMED_PIN'],
-        oldUnitId: null,
-        newUnitId: null,
-        logicalTime: 60,
-      },
-    ]);
-    expect(tLong.stepSeconds).toBe(60);
-    expect(tLong.markers[0]?.blocked).toBe(true);
+  it('translates technical audit traces into plain sentences', () => {
+    const blocked: Trace = {
+      seq: 1,
+      eventId: 'e1',
+      caseId: 'C1',
+      cycleId: 1,
+      factsRevision: 1,
+      policyHash: HASH,
+      matchedRules: ['crash_with_entrapment_and_fire'],
+      proposedEffects: ['DISPATCH:ambulance'],
+      actualChanges: [],
+      rejectedReasons: ['UNCONFIRMED_PIN'],
+      oldUnitId: null,
+      newUnitId: null,
+      logicalTime: 0,
+    };
+    const pt = plainTrace(blocked);
+    expect(pt.sentence).toContain('Waiting for a confirmed location');
+    expect(pt.outcome.tone).toBe('critical');
   });
 });

@@ -22,6 +22,7 @@ import type {
 } from './schemas';
 import { useSettings } from './settingsStore';
 import { playCriticalAlertChime } from './sound';
+import { zoneLonLat } from '../features/map/zone-centers';
 import { useToast } from '../components/ui/Toast';
 
 interface SimContextValue {
@@ -54,7 +55,11 @@ interface SimContextValue {
   refreshNow: () => Promise<void>;
   loadScenario: (name: ScenarioName) => Promise<void>;
   tickClock: (seconds: number) => Promise<void>;
-  confirmPin: (caseId: string, zoneId: string) => Promise<void>;
+  confirmPin: (
+    caseId: string,
+    zoneId: string,
+    lonLat?: readonly [number, number],
+  ) => Promise<void>;
   approveBinding: (caseId: string, bindingId: string, expectedGeneration: number) => Promise<void>;
   retryCase: (caseId: string) => Promise<void>;
   closeCase: (caseId: string) => Promise<void>;
@@ -309,8 +314,11 @@ export function SimProvider({ children }: { children: ReactNode }) {
   );
 
   const confirmPin = useCallback(
-    async (caseId: string, zoneId: string) => {
+    async (caseId: string, zoneId: string, lonLat?: readonly [number, number]) => {
       if (!world) return;
+      const [rawLon, rawLat] = lonLat ?? zoneLonLat(zoneId) ?? [73.06, 33.61];
+      const lon = Math.min(73.3, Math.max(72.8, Number(rawLon.toFixed(4))));
+      const lat = Math.min(33.9, Math.max(33.4, Number(rawLat.toFixed(4))));
       await runMutation(
         `pin:${caseId}`,
         () =>
@@ -319,9 +327,9 @@ export function SimProvider({ children }: { children: ReactNode }) {
             eventId: nextEventId('pin'),
             type: 'pin',
             caseId,
-            data: { zoneId, lon: 73.06, lat: 33.61, confirmed: true },
+            data: { zoneId, lon, lat, confirmed: true },
           }),
-        `Confirmed simulated pin in zone ${zoneId} for ${caseId}.`,
+        `Confirmed location in zone ${zoneId} for ${caseId}.`,
       );
     },
     [world, runMutation],
@@ -340,7 +348,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
             caseId,
             data: { bindingId, expectedGeneration },
           }),
-        `Operator approved unit binding ${bindingId} for ${caseId}.`,
+        `Approved unit for ${caseId}.`,
       );
     },
     [world, runMutation],

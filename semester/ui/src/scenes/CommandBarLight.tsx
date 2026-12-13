@@ -3,13 +3,12 @@ import { useSettings } from '../lib/settingsStore';
 import { sharedLight } from './SharedLightContext';
 
 /**
- * 12-15fps Command Bar mesh light + ONE subtle dew bead forming and descending
- * every 8-12 seconds cleanly clear of telemetry text. Renders 1 static frame under reduced motion.
+ * Faint 12fps light drift + single quiet dew bead in the solid green-900 top bar.
+ * Stays clear of readout text and pauses when hidden or idle.
  */
 export function CommandBarLight() {
   const { settings, reducedMotion } = useSettings();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
   const enabled = settings.ambient !== 'off';
 
   useEffect(() => {
@@ -47,49 +46,43 @@ export function CommandBarLight() {
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const webglTex = sharedLight.renderWebGLPass(w, h, elapsedSec, 0, 0.94, 0.15);
-      if (webglTex) {
-        ctx.drawImage(webglTex, 0, 0, w, h);
-      } else {
-        // Canvas 2D fallback
-        const g1 = ctx.createRadialGradient(w * 0.94, 0, 4, w * 0.94, 0, w * 0.25);
-        g1.addColorStop(0, 'rgba(198, 242, 106, 0.11)');
-        g1.addColorStop(1, 'rgba(198, 242, 106, 0)');
-        ctx.fillStyle = g1;
-        ctx.fillRect(0, 0, w, h);
-      }
+      const drift = Math.sin((elapsedSec / 18) * Math.PI * 2) * (w * 0.04);
+      const cx = w * 0.22 + drift;
+      const g = ctx.createRadialGradient(cx, 0, 4, cx, 0, w * 0.26);
+      g.addColorStop(0, 'rgba(70, 201, 138, 0.14)');
+      g.addColorStop(0.6, 'rgba(255, 214, 107, 0.05)');
+      g.addColorStop(1, 'rgba(12, 58, 43, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
 
       if (!reducedMotion) {
-        // One small dew bead forming and running gently down every 10s
-        const cycle = elapsedSec % 10;
-        if (cycle < 3.6) {
-          const p = cycle / 3.6;
-          const x = w * 0.165;
+        const cycle = elapsedSec % 12;
+        if (cycle < 3.8) {
+          const p = cycle / 3.8;
+          const x = w * 0.14;
           const y = 6 + p * (h - 10);
-          const alpha = Math.sin(p * Math.PI) * 0.6;
-          const radius = (1.6 + Math.sin(p * Math.PI) * 0.9) * Math.min(2, window.devicePixelRatio || 1);
+          const alpha = Math.sin(p * Math.PI) * 0.45;
+          const r = (1.5 + Math.sin(p * Math.PI) * 0.7) * Math.min(2, window.devicePixelRatio || 1);
           ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(111, 227, 210, ${alpha.toFixed(3)})`;
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(191, 235, 211, ${alpha.toFixed(3)})`;
           ctx.fill();
         }
       }
     };
 
-    // Lazy init after first paint
     const initTimer = window.setTimeout(() => {
       paintFrame(0);
       if (reducedMotion) return;
-
       const loop = (now: number) => {
         rafId = window.requestAnimationFrame(loop);
         if (!visible || document.hidden || sharedLight.isIdle()) return;
-        if (now - lastDraw < 75) return; // ~13 fps cap
+        if (now - lastDraw < 85) return;
         lastDraw = now;
         paintFrame((now - start) / 1000);
       };
       rafId = window.requestAnimationFrame(loop);
-    }, 60);
+    }, 80);
 
     return () => {
       window.clearTimeout(initTimer);

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App';
 import { simApi } from '../../lib/api';
@@ -89,8 +89,8 @@ function worldWithCase(options: { confirmedPin?: boolean; heldUnit?: boolean } =
         factsRevision: 1,
         policyHash: HASH_A,
         matchedRules: ['crash_with_injury'],
-        proposedEffects: ['DISPATCH ambulance'],
-        actualChanges: confirmed ? ['Held RWP-A1'] : [],
+        proposedEffects: ['DISPATCH:ambulance'],
+        actualChanges: confirmed ? ['HOLD:RWP-A1:ambulance'] : [],
         rejectedReasons: confirmed ? [] : ['UNCONFIRMED_PIN'],
         oldUnitId: null,
         newUnitId: null,
@@ -100,13 +100,14 @@ function worldWithCase(options: { confirmedPin?: boolean; heldUnit?: boolean } =
   };
 }
 
-describe('Field Instrument console component flows', () => {
+describe('Margalla Morning console component flows', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    window.localStorage.clear();
     window.history.pushState({}, '', '/operations');
   });
 
-  it('resolves UNCONFIRMED_PIN inline inside PipelineTrack and loads scenarios', async () => {
+  it('confirms location inline, toggles Plain/Engineer mode, and loads a scenario', async () => {
     vi.spyOn(simApi, 'fetchState').mockResolvedValue(
       worldWithCase({ confirmedPin: false, heldUnit: false }),
     );
@@ -138,12 +139,24 @@ describe('Field Instrument console component flows', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Case C1' })).toBeInTheDocument();
-    expect(screen.getByText('SIMULATION ONLY')).toBeInTheDocument();
-    expect(screen.getByText('UNCONFIRMED_PIN')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Vehicle crash with injuries' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Simulation only')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Confirm the incident location' }),
+    ).toBeInTheDocument();
 
-    // Inline pin confirmation directly inside the blocked pipeline step
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm simulated pin' }));
+    // Switch Plain -> Engineer and back cleanly
+    const techDetails = document.querySelector('details.tech-details') as HTMLDetailsElement;
+    expect(techDetails.open).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Engineer' }));
+    await waitFor(() => expect(techDetails.open).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Plain' }));
+    await waitFor(() => expect(techDetails.open).toBe(false));
+
+    // Confirm location using primary Next Action button
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm location' }));
     await waitFor(() =>
       expect(eventSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -154,12 +167,13 @@ describe('Field Instrument console component flows', () => {
       ),
     );
 
-    // Load Compound scenario from Transport Bar
-    fireEvent.click(screen.getByRole('button', { name: 'Load Compound' }));
+    // Load scenario from Clock Strip dropdown
+    fireEvent.click(screen.getByRole('button', { name: 'Start a scenario' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Vehicle crash with fire & trapped people' }));
     await waitFor(() => expect(loadSpy).toHaveBeenCalledWith('demo1', expect.any(String), 'compound'));
   });
 
-  it('handles close case confirmation, unit offline confirmation, and reset modal', async () => {
+  it('approves unit, confirms taking reserved unit offline in Units drawer, closes case, and resets run', async () => {
     vi.spyOn(simApi, 'fetchState').mockResolvedValue(
       worldWithCase({ confirmedPin: true, heldUnit: true }),
     );
@@ -175,7 +189,7 @@ describe('Field Instrument console component flows', () => {
       runId: 'demo1',
       eventId: 'ev-1',
       seq: 4,
-      eventType: 'availability',
+      eventType: 'approve',
       changedCaseIds: ['C1'],
       policyHash: HASH_A,
       logicalTime: 0,
@@ -183,12 +197,24 @@ describe('Field Instrument console component flows', () => {
     });
 
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Case C1' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Review the suggested units' }),
+    ).toBeInTheDocument();
 
-    // Set held unit offline -> confirmation modal
-    fireEvent.click(screen.getAllByRole('button', { name: 'Set offline' })[0]!);
-    expect(await screen.findByRole('dialog', { name: 'Set RWP-A1 offline' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm set offline' }));
+    // Approve suggested unit
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() =>
+      expect(eventSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'approve', caseId: 'C1' }),
+      ),
+    );
+
+    // Open Units drawer and take reserved unit offline -> confirmation modal
+    fireEvent.click(screen.getAllByRole('button', { name: /Units/i })[0]!);
+    expect(await screen.findByRole('dialog', { name: /Units/i })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Take offline' })[0]!);
+    const offlineDialog = await screen.findByRole('dialog', { name: 'Take RWP-A1 offline?' });
+    fireEvent.click(within(offlineDialog).getByRole('button', { name: 'Take offline' }));
     await waitFor(() =>
       expect(eventSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -200,8 +226,9 @@ describe('Field Instrument console component flows', () => {
 
     // Close case confirmation
     fireEvent.click(screen.getByRole('button', { name: 'Close case' }));
-    expect(await screen.findByRole('dialog', { name: 'Close Case C1' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm close case' }));
+    expect(await screen.findByRole('dialog', { name: 'Close case C1?' })).toBeInTheDocument();
+    const dialogs = screen.getAllByRole('button', { name: 'Close case' });
+    fireEvent.click(dialogs[dialogs.length - 1]!);
     await waitFor(() =>
       expect(eventSpy).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'close', caseId: 'C1' }),
@@ -210,12 +237,12 @@ describe('Field Instrument console component flows', () => {
 
     // Reset modal flow
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(await screen.findByRole('dialog', { name: 'Reset Simulation Run' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Reset' }));
+    expect(await screen.findByRole('dialog', { name: 'Reset this run' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset run' }));
     await waitFor(() => expect(resetSpy).toHaveBeenCalledWith('demo1', expect.any(String), 'demo'));
   });
 
-  it('validates and activates candidate policy via confirmation modal', async () => {
+  it('validates and activates candidate rulebook via confirmation modal', async () => {
     window.history.pushState({}, '', '/policy');
     vi.spyOn(simApi, 'fetchState').mockResolvedValue(worldWithCase());
     vi.spyOn(simApi, 'fetchPolicy').mockResolvedValue({
@@ -242,17 +269,18 @@ describe('Field Instrument console component flows', () => {
 
     render(<App />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Validate' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Check rules' }));
     await waitFor(() => expect(validateSpy).toHaveBeenCalled());
 
-    const actBtn = await screen.findByRole('button', { name: 'Activate Policy' });
+    const actBtn = await screen.findByRole('button', { name: 'Use this rulebook' });
     await waitFor(() => expect(actBtn).not.toBeDisabled());
     fireEvent.click(actBtn);
 
     expect(
-      await screen.findByRole('dialog', { name: 'Activate Candidate Policy' }),
+      await screen.findByRole('dialog', { name: 'Use this rulebook?' }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Activation' }));
+    const confirmBtns = screen.getAllByRole('button', { name: 'Use this rulebook' });
+    fireEvent.click(confirmBtns[confirmBtns.length - 1]!);
     await waitFor(() =>
       expect(activateSpy).toHaveBeenCalledWith('demo1', expect.any(String), expect.any(String), HASH_A),
     );
