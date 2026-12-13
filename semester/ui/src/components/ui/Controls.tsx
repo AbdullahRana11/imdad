@@ -1,0 +1,299 @@
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react';
+import { CheckIcon, ChevronIcon } from '../icons/Icons';
+
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  hint?: string;
+  mono?: boolean;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { label, hint, mono = false, className = '', id, ...rest },
+  ref,
+) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  return (
+    <div className="field-wrap">
+      {label && (
+        <label className="field-label" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      <input
+        ref={ref}
+        id={inputId}
+        className={`cmd-input ${mono ? 'cmd-input-mono' : ''} ${className}`.trim()}
+        {...rest}
+      />
+      {hint && <span className="field-hint">{hint}</span>}
+    </div>
+  );
+});
+
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label?: string;
+}
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  { label, className = '', id, ...rest },
+  ref,
+) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  return (
+    <div className="field-wrap">
+      {label && (
+        <label className="field-label" htmlFor={inputId}>
+          {label}
+        </label>
+      )}
+      <textarea ref={ref} id={inputId} className={`cmd-textarea ${className}`.trim()} {...rest} />
+    </div>
+  );
+});
+
+export interface SelectOption<T extends string = string> {
+  value: T;
+  label: string;
+}
+
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  ariaLabel,
+  disabled = false,
+}: {
+  value: T;
+  options: ReadonlyArray<SelectOption<T>>;
+  onChange: (value: T) => void;
+  label?: string;
+  ariaLabel?: string;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(() =>
+    Math.max(0, options.findIndex((o) => o.value === value)),
+  );
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const labelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, [open]);
+
+  const current = options.find((o) => o.value === value) ?? options[0];
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (!open) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setActiveIdx(Math.max(0, options.findIndex((o) => o.value === value)));
+        setOpen(true);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.min(options.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIdx((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const chosen = options[activeIdx];
+      if (chosen) {
+        onChange(chosen.value);
+      }
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="field-wrap" ref={rootRef}>
+      {label && (
+        <span id={labelId} className="field-label">
+          {label}
+        </span>
+      )}
+      <div className="select-root">
+        <button
+          type="button"
+          className="select-trigger"
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-labelledby={label ? labelId : undefined}
+          aria-label={!label ? ariaLabel : undefined}
+          onClick={() => !disabled && setOpen((o) => !o)}
+          onKeyDown={handleKeyDown}
+        >
+          <span>{current?.label ?? ''}</span>
+          <ChevronIcon size={16} direction={open ? 'up' : 'down'} />
+        </button>
+        {open && (
+          <ul id={listId} role="listbox" className="select-menu">
+            {options.map((opt, idx) => (
+              <li
+                key={opt.value}
+                role="option"
+                aria-selected={opt.value === value}
+                className={`select-option ${idx === activeIdx ? 'is-active' : ''}`}
+                onMouseEnter={() => setActiveIdx(idx)}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+              >
+                <span>{opt.label}</span>
+                {opt.value === value && <CheckIcon size={14} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Switch({
+  checked,
+  onChange,
+  label,
+  disabled = false,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  return (
+    <label className="switch-row" htmlFor={id}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        disabled={disabled}
+        className="switch-btn"
+        onClick={() => !disabled && onChange(!checked)}
+      >
+        <span className="switch-thumb" />
+      </button>
+      <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--ink-body)' }}>
+        {label}
+      </span>
+    </label>
+  );
+}
+
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  disabled = false,
+}: {
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string; count?: number }>;
+  onChange: (value: T) => void;
+  ariaLabel: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="seg-control" role="group" aria-label={ariaLabel}>
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          className="seg-btn"
+          disabled={disabled}
+          aria-pressed={value === opt.value}
+          onClick={() => onChange(opt.value)}
+        >
+          {opt.label}
+          {opt.count !== undefined && (
+            <span className="mono" style={{ marginInlineStart: 6, opacity: 0.8 }}>
+              {opt.count}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Tabs<T extends string>({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+}: {
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div className="seg-control" role="tablist" aria-label={ariaLabel}>
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          role="tab"
+          aria-selected={value === opt.value}
+          className="seg-btn"
+          onClick={() => onChange(opt.value)}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span
+      className="tooltip-anchor"
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+      onFocus={() => setVisible(true)}
+      onBlur={() => setVisible(false)}
+    >
+      {children}
+      {visible && (
+        <span role="tooltip" className="tooltip-bubble">
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}

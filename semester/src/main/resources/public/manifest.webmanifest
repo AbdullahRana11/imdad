@@ -1,0 +1,27 @@
+{
+  "name": "Imdad Dispatch Support Simulation",
+  "short_name": "Imdad Sim",
+  "description": "Educational SE314 offline symbolic emergency dispatch support simulation.",
+  "start_url": "/operations",
+  "display": "standalone",
+  "background_color": "#F4F7F6",
+  "theme_color": "#07392A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
