@@ -24,52 +24,55 @@ function contrastRatio(fg: string, bg: string): number {
 }
 
 const LIGHT_PAIRS: Array<{ name: string; fg: string; bg: string; min: number }> = [
-  { name: 'ink on page', fg: '#08241B', bg: '#F4F7F6', min: 7.0 },
-  { name: 'ink on surface', fg: '#08241B', bg: '#FFFFFF', min: 7.0 },
-  { name: 'ink-body on surface', fg: '#26413A', bg: '#FFFFFF', min: 7.0 },
-  { name: 'ink-body on subtle', fg: '#26413A', bg: '#EDF2F0', min: 7.0 },
-  { name: 'ink-muted on surface', fg: '#53695F', bg: '#FFFFFF', min: 4.5 },
-  { name: 'ink-muted on page', fg: '#53695F', bg: '#F4F7F6', min: 4.5 },
-  { name: 'brand link on surface', fg: '#0C6B4A', bg: '#FFFFFF', min: 4.5 },
-  { name: 'primary btn white on green-700', fg: '#FFFFFF', bg: '#0C6B4A', min: 4.5 },
-  { name: 'topbar white on green-900', fg: '#FFFFFF', bg: '#07392A', min: 7.0 },
-  { name: 'topbar muted on green-900', fg: '#CBE5DA', bg: '#07392A', min: 7.0 },
-  { name: 'urgency critical AAA', fg: '#781510', bg: '#FDECEA', min: 7.0 },
-  { name: 'urgency high AAA', fg: '#643700', bg: '#FFF3DD', min: 7.0 },
-  { name: 'urgency standard AAA', fg: '#064D34', bg: '#E0FAEE', min: 7.0 },
-  { name: 'urgency unknown AAA', fg: '#24362E', bg: '#EDF2F0', min: 7.0 },
-  { name: 'urgency info AAA', fg: '#0B4163', bg: '#E4F2FA', min: 7.0 },
+  { name: 'ink on page', fg: '#0A1F18', bg: '#F5F7F4', min: 7.0 },
+  { name: 'ink on rail', fg: '#0A1F18', bg: '#EEF2EE', min: 7.0 },
+  { name: 'ink-body on paper', fg: '#27403A', bg: '#FFFFFF', min: 7.0 },
+  { name: 'ink-muted on page', fg: '#566B62', bg: '#F5F7F4', min: 4.5 },
+  { name: 'ink-muted on rail', fg: '#566B62', bg: '#EEF2EE', min: 4.5 },
+  { name: 'brand on paper', fg: '#117C49', bg: '#FFFFFF', min: 4.5 },
+  { name: 'primary btn white on #117C49', fg: '#FFFFFF', bg: '#117C49', min: 4.5 },
+  { name: 'commandbar white on pine-900', fg: '#FFFFFF', bg: '#0B2A21', min: 7.0 },
+  { name: 'stage on pine-950', fg: '#FFFFFF', bg: '#071A14', min: 7.0 },
+  { name: 'inverted queue row white on pine-900', fg: '#FFFFFF', bg: '#0B2A21', min: 7.0 },
+  { name: 'urgency critical AAA', fg: '#7A150B', bg: '#FCE9E5', min: 7.0 },
+  { name: 'urgency high AAA', fg: '#623B00', bg: '#FFF1D6', min: 7.0 },
+  { name: 'urgency standard AAA', fg: '#064C2C', bg: '#DDF7EA', min: 7.0 },
+  { name: 'urgency unknown AAA', fg: '#232C28', bg: '#EAEFEB', min: 7.0 },
+  { name: 'urgency info AAA', fg: '#0A465C', bg: '#E3F3F9', min: 7.0 },
+  { name: 'unit status AVAILABLE AAA on rail', fg: '#064C2C', bg: '#EEF2EE', min: 7.0 },
+  { name: 'unit status OFFLINE AAA on rail', fg: '#232C28', bg: '#EEF2EE', min: 7.0 },
+  { name: 'unit status BLOCKED AAA on paper', fg: '#7A150B', bg: '#FFFFFF', min: 7.0 },
 ];
 
 const DARK_PAIRS: Array<{ name: string; fg: string; bg: string; min: number }> = [
-  { name: 'dark ink on green-950', fg: '#F2FDF8', bg: '#04261B', min: 7.0 },
-  { name: 'dark ink-body on surface', fg: '#D2ECE1', bg: '#073224', min: 7.0 },
-  { name: 'dark ink-muted on surface', fg: '#98C0AF', bg: '#073224', min: 4.5 },
-  { name: 'dark brand on surface', fg: '#43D197', bg: '#073224', min: 4.5 },
-  { name: 'dark primary btn ink on green-500', fg: '#04261B', bg: '#17AE78', min: 4.5 },
-  { name: 'dark urgency critical AAA', fg: '#FFDAD6', bg: '#421310', min: 7.0 },
-  { name: 'dark urgency high AAA', fg: '#FFE6BD', bg: '#3E2705', min: 7.0 },
-  { name: 'dark urgency standard AAA', fg: '#CFFAE5', bg: '#093D2A', min: 7.0 },
-  { name: 'dark urgency unknown AAA', fg: '#E0ECE7', bg: '#0E3A2B', min: 7.0 },
-  { name: 'dark urgency info AAA', fg: '#D4EEFC', bg: '#0B334D', min: 7.0 },
+  { name: 'dark ink on pine-950', fg: '#FFFFFF', bg: '#071A14', min: 7.0 },
+  { name: 'dark ink-body on rail', fg: '#D6E7DF', bg: '#0B2A21', min: 7.0 },
+  { name: 'dark ink-muted on paper', fg: '#98B5A8', bg: '#0F3429', min: 4.5 },
+  { name: 'dark brand on paper', fg: '#3DD68C', bg: '#0F3429', min: 4.5 },
+  { name: 'dark primary btn #071A14 on #19B26B', fg: '#071A14', bg: '#19B26B', min: 4.5 },
+  { name: 'dark urgency critical AAA', fg: '#FFDAD4', bg: '#45150E', min: 7.0 },
+  { name: 'dark urgency high AAA', fg: '#FFE8BF', bg: '#402904', min: 7.0 },
+  { name: 'dark urgency standard AAA', fg: '#D4FAEA', bg: '#093B25', min: 7.0 },
+  { name: 'dark urgency unknown AAA', fg: '#E6F0EC', bg: '#10352A', min: 7.0 },
+  { name: 'dark urgency info AAA', fg: '#D4F1FC', bg: '#0B3342', min: 7.0 },
+  { name: 'Pine Night keywords on #071A14', fg: '#8CF0BE', bg: '#071A14', min: 7.0 },
+  { name: 'Pine Night actions on #071A14', fg: '#6FE3D2', bg: '#071A14', min: 7.0 },
+  { name: 'Pine Night facts on #071A14', fg: '#C6F26A', bg: '#071A14', min: 7.0 },
+  { name: 'Pine Night numbers on #071A14', fg: '#F0DFAE', bg: '#071A14', min: 7.0 },
 ];
 
-describe('WCAG 2.2 AA / AAA color token contrast', () => {
-  it('passes all Calm Command Light theme contrast requirements', () => {
+describe('Field Instrument WCAG 2.2 AA / AAA contrast pairs', () => {
+  it('verifies all Light theme pairs (AA general, AAA urgency/status)', () => {
     for (const pair of LIGHT_PAIRS) {
       const ratio = contrastRatio(pair.fg, pair.bg);
-      expect(ratio, `${pair.name} (${pair.fg} on ${pair.bg}) = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(
-        pair.min,
-      );
+      expect(ratio, `${pair.name}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(pair.min);
     }
   });
 
-  it('passes all Night Shift Dark theme contrast requirements', () => {
+  it('verifies all Night Shift Dark & Pine Night pairs', () => {
     for (const pair of DARK_PAIRS) {
       const ratio = contrastRatio(pair.fg, pair.bg);
-      expect(ratio, `${pair.name} (${pair.fg} on ${pair.bg}) = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(
-        pair.min,
-      );
+      expect(ratio, `${pair.name}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(pair.min);
     }
   });
 });

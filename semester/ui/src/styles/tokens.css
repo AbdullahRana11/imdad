@@ -1,111 +1,95 @@
-/* Calm Command Design System Tokens — Light (default) & Night Shift (dark) */
+/* Field Instrument Design Tokens — Imdad (امداد) SE314 Simulation */
 
 :root {
-  /* Cool neutral page & surfaces (never cream, never beige) */
-  --page: #F4F7F6;
-  --surface: #FFFFFF;
-  --surface-subtle: #EDF2F0;
-  --hairline: #DCE5E1;
-  --hairline-strong: #C3D1CB;
+  /* Cool neutral page, rail, and slip surfaces */
+  --page: #F5F7F4;
+  --rail: #EEF2EE;
+  --paper: #FFFFFF;
+  --hairline: #D7DFD8;
+  --hairline-strong: #B9C6BC;
 
-  /* Fresh brand & availability greens */
-  --green-950: #04261B;
-  --green-900: #07392A;
-  --green-800: #0A5039;
-  --green-700: #0C6B4A;
-  --green-600: #0F8A5F;
-  --green-500: #17AE78;
-  --green-400: #43D197;
-  --green-300: #86E8BE;
-  --green-200: #BDF3DB;
-  --green-100: #E0FAEE;
-  --green-50: #F2FDF8;
+  /* Pine (brand depth, Stage plate, Command bar) */
+  --pine-950: #071A14;
+  --pine-900: #0B2A21;
+  --pine-800: #103D30;
+  --pine-700: #17543F;
+  --pine-600: #1F6F52;
 
-  /* Rare, controlled highlights */
-  --teal-500: #14B8B0;
-  --teal-300: #7FF0DC;
-  --sun-lime: #C9F35A;
+  /* Signal greens (availability, actions, stage gauges) */
+  --signal-500: #19B26B;
+  --signal-600: #12985A;
+  --signal-700: #117C49;
+  --signal-400: #3DD68C;
+  --signal-300: #8CF0BE;
+  --signal-100: #DDF7EA;
 
-  /* Semantic inks */
-  --ink: #08241B;
-  --ink-body: #26413A;
-  --ink-muted: #53695F;
-  --brand: #0C6B4A;
-  --brand-hover: #0A5039;
+  /* Light accents (rare) */
+  --lime-glint: #C6F26A;
+  --mist-teal: #6FE3D2;
 
-  /* Primary interactive surface (AA contrast on white text: #0C6B4A -> 6.53:1) */
-  --btn-primary-bg: var(--green-700);
-  --btn-primary-bg-hover: var(--green-800);
+  /* Brass (identity of "simulation" ONLY) */
+  --brass-500: #C79A2B;
+  --brass-200: #F0DFAE;
+  --brass-ink: #4A3604;
+
+  /* Urgency scale — used ONLY for urgency & alerts, always paired with shape + label */
+  --urgency-critical: #E2432F;
+  --urgency-critical-tint: #FCE9E5;
+  --urgency-critical-ink: #7A150B;
+  --urgency-high: #E99A0C;
+  --urgency-high-tint: #FFF1D6;
+  --urgency-high-ink: #623B00;
+  --urgency-standard: #19B26B;
+  --urgency-standard-tint: #DDF7EA;
+  --urgency-standard-ink: #064C2C;
+  --urgency-unknown: #5D6F66;
+  --urgency-unknown-tint: #EAEFEB;
+  --urgency-unknown-ink: #232C28;
+  --urgency-info: #1C93BD;
+  --urgency-info-tint: #E3F3F9;
+  --urgency-info-ink: #0A465C;
+
+  /* Text tokens (WCAG AA verified across --page, --rail, --paper) */
+  --ink: #0A1F18;
+  --ink-body: #27403A;
+  --ink-muted: #566B62;
+  --brand: #117C49;
+  --brand-hover: #0B2A21;
+  --on-dark: #FFFFFF;
+  --on-dark-muted: rgba(255, 255, 255, 0.74);
+
+  /* Primary interactive surface (white text on #117C49 = 5.19:1 AA) */
+  --btn-primary-bg: var(--signal-700);
+  --btn-primary-bg-hover: var(--pine-700);
   --btn-primary-ink: #FFFFFF;
-  --btn-primary-border: var(--green-800);
-
-  /* Urgency & Alert Scale — always paired with icon & label */
-  --urgency-critical: #D6362D;
-  --urgency-critical-tint: #FDECEA;
-  --urgency-critical-ink: #781510;
-  --urgency-high: #E5890A;
-  --urgency-high-tint: #FFF3DD;
-  --urgency-high-ink: #643700;
-  --urgency-standard: #0F8A5F;
-  --urgency-standard-tint: #E0FAEE;
-  --urgency-standard-ink: #064D34;
-  --urgency-unknown: #5E7269;
-  --urgency-unknown-tint: #EDF2F0;
-  --urgency-unknown-ink: #24362E;
-  --urgency-info: #1E7FB8;
-  --urgency-info-tint: #E4F2FA;
-  --urgency-info-ink: #0B4163;
-
-  /* Top Command Bar tokens */
-  --topbar-bg-start: var(--green-900);
-  --topbar-bg-end: var(--green-800);
-  --topbar-ink: #FFFFFF;
-  --topbar-ink-muted: #CBE5DA;
-  --topbar-surface: rgba(4, 38, 27, 0.45);
-  --topbar-border: rgba(134, 232, 190, 0.22);
-  --topbar-sim-border: rgba(255, 196, 92, 0.72);
-  --topbar-sim-ink: #FFE4A3;
-  --topbar-sim-bg: rgba(100, 55, 0, 0.35);
+  --btn-primary-border: var(--pine-700);
 
   /* Fonts */
-  --font-display: 'Cabinet Grotesk', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-urdu: 'Noto Nastaliq Urdu', serif;
+  --font-display: 'Mona Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-urdu: 'Noto Nastaliq Urdu', system-ui, sans-serif;
 
-  /* Type scale */
-  --text-xs: 0.75rem;   /* 12px - legal footer only */
-  --text-sm: 0.875rem;  /* 14px */
-  --text-base: 0.9375rem; /* 15px body floor */
-  --text-md: 1rem;      /* 16px */
-  --text-lg: 1.125rem;  /* 18px */
-  --text-xl: 1.375rem;  /* 22px */
-  --text-2xl: 1.75rem;  /* 28px */
-  --text-hero: 2.5rem;  /* 40px */
-  --text-display: 3.5rem; /* 56px */
+  /* Role-mixed radii */
+  --radius-tag: 2px;
+  --radius-control: 4px;
+  --radius-plate: 14px;
+  --radius-lamp: 9999px;
 
-  /* Role-based radii */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 20px;
-  --radius-pill: 9999px;
-
-  /* Shadows & Highlights (green-900 at 4-8% alpha, zero heavy gray shadows) */
-  --shadow-card: 0 1px 2px rgba(7, 57, 42, 0.05), 0 4px 12px rgba(7, 57, 42, 0.04);
-  --shadow-panel: 0 2px 4px rgba(7, 57, 42, 0.05), 0 10px 26px rgba(7, 57, 42, 0.06);
-  --shadow-modal: 0 8px 24px rgba(4, 38, 27, 0.14), 0 24px 48px rgba(4, 38, 27, 0.10);
-  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  /* Elevation strictly reserved for the 2 elevated plates + modals/popovers */
+  --shadow-plate: 0 2px 5px rgba(11, 42, 33, 0.12), 0 18px 40px rgba(11, 42, 33, 0.10);
+  --shadow-slip: 0 2px 6px rgba(11, 42, 33, 0.08), 0 14px 32px rgba(11, 42, 33, 0.10);
+  --shadow-modal: 0 6px 20px rgba(7, 26, 20, 0.16), 0 24px 56px rgba(7, 26, 20, 0.12);
 
   /* Focus ring */
-  --focus-ring: 2px solid var(--teal-500);
+  --focus-ring: 2px solid var(--mist-teal);
   --focus-offset: 2px;
 
-  /* Layout & Spacing */
-  --topbar-height: 60px;
-  --controlbar-height: 54px;
+  /* Layout metrics */
+  --cmdbar-height: 56px;
+  --rulerbar-height: 72px;
   --space-panel: 16px;
-  --space-gap: 14px;
-  --space-row-y: 10px;
+  --space-row-y: 9px;
 
   /* Motion */
   --ease-cmd: cubic-bezier(0.22, 1, 0.36, 1);
@@ -113,50 +97,48 @@
   --dur-med: 220ms;
 }
 
-/* Compact control-room density */
 [data-density='compact'] {
   --space-panel: 12px;
-  --space-gap: 10px;
-  --space-row-y: 7px;
+  --space-row-y: 6px;
 }
 
-/* Optional Night Shift Dark Theme via same tokens */
+/* Optional Night Shift theme via the same CSS tokens */
 [data-theme='dark'] {
-  --page: #04261B;
-  --surface: #073224;
-  --surface-subtle: #0A402E;
-  --hairline: #15533E;
-  --hairline-strong: #1E6D53;
+  --page: #071A14;
+  --rail: #0B2A21;
+  --paper: #0F3429;
+  --hairline: #17543F;
+  --hairline-strong: #257056;
 
-  --ink: #F2FDF8;
-  --ink-body: #D2ECE1;
-  --ink-muted: #98C0AF;
-  --brand: #43D197;
-  --brand-hover: #86E8BE;
+  --ink: #FFFFFF;
+  --ink-body: #D6E7DF;
+  --ink-muted: #98B5A8;
+  --brand: #3DD68C;
+  --brand-hover: #8CF0BE;
 
-  --btn-primary-bg: #17AE78;
-  --btn-primary-bg-hover: #43D197;
-  --btn-primary-ink: #04261B;
-  --btn-primary-border: #43D197;
+  /* Dark ink #071A14 on signal-500 #19B26B = 5.9:1 AA */
+  --btn-primary-bg: var(--signal-500);
+  --btn-primary-bg-hover: var(--signal-400);
+  --btn-primary-ink: #071A14;
+  --btn-primary-border: var(--signal-400);
 
-  --urgency-critical: #FF6E66;
-  --urgency-critical-tint: #421310;
-  --urgency-critical-ink: #FFDAD6;
-  --urgency-high: #F5A623;
-  --urgency-high-tint: #3E2705;
-  --urgency-high-ink: #FFE6BD;
-  --urgency-standard: #43D197;
-  --urgency-standard-tint: #093D2A;
-  --urgency-standard-ink: #CFFAE5;
-  --urgency-unknown: #98B6AA;
-  --urgency-unknown-tint: #0E3A2B;
-  --urgency-unknown-ink: #E0ECE7;
-  --urgency-info: #5EB9F0;
-  --urgency-info-tint: #0B334D;
-  --urgency-info-ink: #D4EEFC;
+  --urgency-critical: #FF6B57;
+  --urgency-critical-tint: #45150E;
+  --urgency-critical-ink: #FFDAD4;
+  --urgency-high: #F5AC28;
+  --urgency-high-tint: #402904;
+  --urgency-high-ink: #FFE8BF;
+  --urgency-standard: #3DD68C;
+  --urgency-standard-tint: #093B25;
+  --urgency-standard-ink: #D4FAEA;
+  --urgency-unknown: #98B5A8;
+  --urgency-unknown-tint: #10352A;
+  --urgency-unknown-ink: #E6F0EC;
+  --urgency-info: #4CC1EB;
+  --urgency-info-tint: #0B3342;
+  --urgency-info-ink: #D4F1FC;
 
-  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.22);
-  --shadow-panel: 0 4px 18px rgba(0, 0, 0, 0.28);
-  --shadow-modal: 0 12px 36px rgba(0, 0, 0, 0.45);
-  --inner-highlight: inset 0 1px 0 rgba(189, 243, 219, 0.10);
+  --shadow-plate: 0 4px 12px rgba(0, 0, 0, 0.35), 0 20px 44px rgba(0, 0, 0, 0.25);
+  --shadow-slip: 0 4px 12px rgba(0, 0, 0, 0.30), 0 18px 36px rgba(0, 0, 0, 0.22);
+  --shadow-modal: 0 10px 30px rgba(0, 0, 0, 0.48);
 }

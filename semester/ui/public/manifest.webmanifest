@@ -4,8 +4,8 @@
   "description": "Educational SE314 offline symbolic emergency dispatch support simulation.",
   "start_url": "/operations",
   "display": "standalone",
-  "background_color": "#F4F7F6",
-  "theme_color": "#07392A",
+  "background_color": "#F5F7F4",
+  "theme_color": "#0B2A21",
   "icons": [
     {
       "src": "/favicon.svg",
