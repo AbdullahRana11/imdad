@@ -1,3 +1,4 @@
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
 import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from '../components/ui/Toast';
 import { SettingsProvider } from '../lib/settingsStore';
@@ -7,13 +8,17 @@ import { AppRoutes } from './routes';
 export function App() {
   return (
     <BrowserRouter>
-      <SettingsProvider>
-        <ToastProvider>
-          <SimProvider>
-            <AppRoutes />
-          </SimProvider>
-        </ToastProvider>
-      </SettingsProvider>
+      <MotionConfig reducedMotion="user">
+        <LazyMotion features={domAnimation} strict>
+          <SettingsProvider>
+            <ToastProvider>
+              <SimProvider>
+                <AppRoutes />
+              </SimProvider>
+            </ToastProvider>
+          </SettingsProvider>
+        </LazyMotion>
+      </MotionConfig>
     </BrowserRouter>
   );
 }

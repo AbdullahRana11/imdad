@@ -29,6 +29,8 @@ import { useSettings } from '../lib/settingsStore';
 import { useSim } from '../lib/simStore';
 import { ResetModal } from './ResetModal';
 import { ShortcutsModal } from './ShortcutsModal';
+import { DewAmbience } from '../components/ui/DewAmbience';
+import { HeaderAmbience } from '../components/ui/HeaderAmbience';
 import './shell.css';
 
 interface ShellProps {
@@ -145,11 +147,13 @@ export function Shell({ pageTitle, showControlBar, showBreadcrumbs, children }: 
 
   return (
     <div className="app-shell">
+      <DewAmbience />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       <header className="topbar">
+        <HeaderAmbience />
         <div className="topbar-inner">
           <div className="topbar-left">
             <Link to="/operations" className="brand-link">

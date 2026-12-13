@@ -1,3 +1,4 @@
+import { m } from 'framer-motion';
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Card, Skeleton } from '../components/ui';
@@ -133,15 +134,22 @@ export function AppRoutes() {
       showBreadcrumbs={activeMeta.showBreadcrumbs}
     >
       <Suspense fallback={<RouteSkeleton />}>
-        <Routes>
-          <Route path="/" element={<Navigate to="/operations" replace />} />
-          <Route path="/index.html" element={<Navigate to="/operations" replace />} />
-          {APP_ROUTES.map((r) => (
-            <Route key={r.path} path={r.path} element={<r.Component />} />
-          ))}
-          <Route path="/404" element={<NotFoundPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <m.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Routes>
+            <Route path="/" element={<Navigate to="/operations" replace />} />
+            <Route path="/index.html" element={<Navigate to="/operations" replace />} />
+            {APP_ROUTES.map((r) => (
+              <Route key={r.path} path={r.path} element={<r.Component />} />
+            ))}
+            <Route path="/404" element={<NotFoundPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </m.div>
       </Suspense>
     </Shell>
   );

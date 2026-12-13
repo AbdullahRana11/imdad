@@ -1,3 +1,4 @@
+import { m } from 'framer-motion';
 import {
   useEffect,
   useMemo,
@@ -75,13 +76,16 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <m.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
         className="modal-dialog"
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="modal-head">
           <h2>{title}</h2>
@@ -91,7 +95,7 @@ export function Modal({
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-actions">{footer}</div>}
-      </div>
+      </m.div>
     </div>
   );
 }

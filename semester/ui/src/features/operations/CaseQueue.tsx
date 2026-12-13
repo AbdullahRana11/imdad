@@ -1,3 +1,4 @@
+import { m } from 'framer-motion';
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { AlertIcon, SearchIcon } from '../../components/icons/Icons';
 import { Card, SegmentedControl, StatusChip, UrgencyChip } from '../../components/ui';
@@ -179,9 +180,12 @@ export function CaseQueue({
               (c.facts.tags.length > 0 ? c.facts.tags.join(', ') : 'Pending details');
 
             return (
-              <button
+              <m.button
                 key={c.caseId}
                 type="button"
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className={`case-row-btn ${c.caseId === selectedCaseId ? 'is-selected' : ''}`}
                 aria-current={c.caseId === selectedCaseId ? 'true' : undefined}
                 onClick={() => onSelectCase(c.caseId)}
@@ -218,7 +222,7 @@ export function CaseQueue({
                   <span>{formatActionLabel(c.decision?.action)}</span>
                   <span className="mono">seq {c.openedSeq}</span>
                 </div>
-              </button>
+              </m.button>
             );
           })
         )}
