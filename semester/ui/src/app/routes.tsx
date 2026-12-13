@@ -1,7 +1,7 @@
 import { m } from 'framer-motion';
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { Card, Skeleton } from '../components/ui';
+import { Skeleton } from '../components/ui';
 import { Shell } from './Shell';
 
 const OperationsPage = lazy(() => import('../features/operations/OperationsPage'));
@@ -100,11 +100,11 @@ const APP_ROUTES: ReadonlyArray<RouteMeta> = [
 
 function RouteSkeleton() {
   return (
-    <Card variant="panel" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <Skeleton width="32%" height={28} />
       <Skeleton width="85%" height={18} />
       <Skeleton width="68%" height={18} />
-    </Card>
+    </div>
   );
 }
 
@@ -127,11 +127,17 @@ export function AppRoutes() {
     }
   }, [activeMeta.title, activeMeta.description]);
 
+  const fullBleed =
+    activeMeta.path === '/operations' ||
+    activeMeta.path === '/fleet' ||
+    activeMeta.path === '/policy';
+
   return (
     <Shell
       pageTitle={activeMeta.title}
       showControlBar={activeMeta.showControlBar}
       showBreadcrumbs={activeMeta.showBreadcrumbs}
+      fullBleed={fullBleed}
     >
       <Suspense fallback={<RouteSkeleton />}>
         <m.div

@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-text';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -20,7 +20,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         ? 'btn-ghost'
         : variant === 'danger'
           ? 'btn-danger'
-          : 'btn-secondary';
+          : variant === 'danger-text'
+            ? 'btn-danger-text'
+            : 'btn-secondary';
 
   return (
     <button
@@ -52,9 +54,11 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       ? 'btn-primary'
       : variant === 'danger'
         ? 'btn-danger'
-        : variant === 'secondary'
-          ? 'btn-secondary'
-          : 'btn-ghost';
+        : variant === 'danger-text'
+          ? 'btn-danger-text'
+          : variant === 'secondary'
+            ? 'btn-secondary'
+            : 'btn-ghost';
 
   return (
     <button

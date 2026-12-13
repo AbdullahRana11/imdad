@@ -1,95 +1,130 @@
 import { useState, type ReactNode } from 'react';
-import {
-  AlertIcon,
-  CheckIcon,
-  ClockIcon,
-  CopyIcon,
-  HelpIcon,
-  PinIcon,
-  ShieldIcon,
-} from '../icons/Icons';
+import { CopyIcon } from '../icons/Icons';
 import type { UrgencyTone } from '../../lib/format';
 import { Button } from './Button';
 
-function toneClass(tone: UrgencyTone): string {
+function UrgencyShape({ tone }: { tone: UrgencyTone }) {
+  // Distinct non-color shape per severity level (triangle / diamond / square / circle)
   switch (tone) {
     case 'critical':
-      return 'tone-critical';
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M6 1.2L11 10.5H1L6 1.2Z" fill="currentColor" />
+        </svg>
+      );
     case 'high':
-      return 'tone-high';
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M6 1L11 6L6 11L1 6L6 1Z" fill="currentColor" />
+        </svg>
+      );
     case 'standard':
-      return 'tone-standard';
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="8" fill="currentColor" />
+        </svg>
+      );
     case 'info':
-      return 'tone-info';
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.5" fill="currentColor" />
+        </svg>
+      );
     case 'unknown':
     default:
-      return 'tone-unknown';
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <rect x="2" y="5" width="8" height="2" fill="currentColor" />
+        </svg>
+      );
   }
 }
 
-function ToneIcon({ tone }: { tone: UrgencyTone }) {
-  switch (tone) {
-    case 'critical':
-      return <AlertIcon size={15} />;
-    case 'high':
-      return <ClockIcon size={15} />;
-    case 'standard':
-      return <ShieldIcon size={15} />;
-    case 'info':
-      return <CheckIcon size={15} />;
-    case 'unknown':
-    default:
-      return <HelpIcon size={15} />;
-  }
-}
-
-export function UrgencyChip({
+/**
+ * Sole chip style in Field Instrument: solid rectangular 2px urgency tag
+ * always pairing shape + AAA text label + semantic color.
+ */
+export function UrgencyTag({
   tone,
   label,
   wireCode,
-  compact = false,
   attentionOnce = false,
   tooltip,
 }: {
   tone: UrgencyTone;
   label: string;
   wireCode?: string;
-  compact?: boolean;
   attentionOnce?: boolean;
   tooltip?: string;
 }) {
   return (
     <span
-      className={`status-chip ${compact ? 'status-chip-compact' : ''} ${toneClass(tone)} ${attentionOnce ? 'attention-once' : ''}`.trim()}
+      className={`urgency-tag urgency-${tone} ${attentionOnce ? 'attention-once' : ''}`.trim()}
       title={tooltip || wireCode}
       data-urgency={wireCode}
     >
-      <ToneIcon tone={tone} />
+      <UrgencyShape tone={tone} />
       <span>{label}</span>
     </span>
   );
 }
 
-export function StatusChip({
+/**
+ * Typography-first status readout: 8px lamp + 14px+ mono label without pill chrome.
+ */
+export function StatusLamp({
   tone,
   label,
-  icon,
-  compact = false,
   className = '',
 }: {
   tone: UrgencyTone;
   label: string;
-  icon?: ReactNode;
-  compact?: boolean;
   className?: string;
 }) {
   return (
-    <span
-      className={`status-chip ${compact ? 'status-chip-compact' : ''} ${toneClass(tone)} ${className}`.trim()}
-    >
-      {icon ?? <ToneIcon tone={tone} />}
+    <span className={`status-lamp lamp-${tone} ${className}`.trim()}>
+      <span className="lamp-dot" aria-hidden="true" />
       <span>{label}</span>
     </span>
+  );
+}
+
+export interface DefinitionEntry {
+  key: string;
+  label: string;
+  value: ReactNode;
+  missing?: boolean;
+}
+
+export function DefinitionList({ items }: { items: readonly DefinitionEntry[] }) {
+  return (
+    <dl className="def-list" style={{ margin: 0 }}>
+      {items.map((item) => (
+        <div key={item.key} className="def-item">
+          <dt className="def-term">{item.label}</dt>
+          <dd
+            className={`def-val ${item.missing ? 'def-missing' : ''}`}
+            style={{ margin: 0 }}
+          >
+            {item.value}
+            {item.missing && (
+              <span
+                className="mono"
+                style={{
+                  marginInlineStart: 8,
+                  fontSize: '0.75rem',
+                  fontStyle: 'normal',
+                  color: 'var(--ink-muted)',
+                  borderBottom: '1px dotted var(--ink-muted)',
+                }}
+              >
+                missing
+              </span>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -97,10 +132,12 @@ export function CopyButton({
   value,
   label = 'Copy',
   displayText,
+  onDark = true,
 }: {
   value: string;
   label?: string;
   displayText?: string;
+  onDark?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -110,7 +147,7 @@ export function CopyButton({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard fallback in restricted headless environments
+      // ignore clipboard restriction in headless tests
     }
   };
 
@@ -120,65 +157,29 @@ export function CopyButton({
       onClick={() => void handleCopy()}
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
       style={{
+        appearance: 'none',
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 6,
-        padding: '4px 9px',
-        minHeight: 32,
+        gap: 5,
+        padding: '2px 7px',
+        minHeight: 28,
         borderRadius: 'var(--radius-control)',
-        border: '1px solid rgba(134, 232, 190, 0.25)',
-        background: 'rgba(4, 38, 27, 0.35)',
-        color: 'inherit',
+        border: onDark ? '1px solid rgba(255,255,255,0.2)' : '1px solid var(--hairline-strong)',
+        background: onDark ? 'rgba(7, 26, 20, 0.45)' : 'var(--paper)',
+        color: onDark ? 'var(--on-dark)' : 'var(--ink)',
         cursor: 'pointer',
         fontFamily: 'var(--font-mono)',
-        fontSize: '0.8rem',
+        fontSize: '0.8125rem',
       }}
     >
-      <span>{displayText ?? value}</span>
-      {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+      <span>{copied ? 'COPIED' : (displayText ?? value)}</span>
+      <CopyIcon size={13} />
     </button>
   );
 }
 
 export function Kbd({ children }: { children: string }) {
   return <kbd className="cmd-kbd">{children}</kbd>;
-}
-
-export function Card({
-  children,
-  variant = 'card',
-  className = '',
-  style,
-}: {
-  children: ReactNode;
-  variant?: 'panel' | 'card' | 'subtle';
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const cls =
-    variant === 'panel'
-      ? 'cmd-panel'
-      : variant === 'subtle'
-        ? ''
-        : 'cmd-card';
-
-  return (
-    <div
-      className={`${cls} ${className}`.trim()}
-      style={{
-        ...(variant === 'subtle'
-          ? {
-              background: 'var(--surface-subtle)',
-              border: '1px solid var(--hairline)',
-              borderRadius: 'var(--radius-card)',
-            }
-          : {}),
-        ...style,
-      }}
-    >
-      {children}
-    </div>
-  );
 }
 
 export function Skeleton({
@@ -194,12 +195,10 @@ export function Skeleton({
 export function EmptyState({
   title,
   description,
-  icon,
   actions,
 }: {
   title: string;
   description: string;
-  icon?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -210,14 +209,14 @@ export function EmptyState({
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center',
-        padding: '36px 24px',
-        gap: 14,
-        minHeight: 280,
+        padding: '32px 20px',
+        gap: 12,
+        borderTop: '1px solid var(--hairline)',
+        borderBottom: '1px solid var(--hairline)',
       }}
     >
-      {icon ?? <PinIcon size={32} style={{ color: 'var(--brand)' }} />}
-      <h3 style={{ fontSize: 'var(--text-2xl)' }}>{title}</h3>
-      <p style={{ maxWidth: 480, color: 'var(--ink-muted)' }}>{description}</p>
+      <h3 style={{ fontSize: '1.375rem' }}>{title}</h3>
+      <p style={{ maxWidth: 460, color: 'var(--ink-muted)' }}>{description}</p>
       {actions && (
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
           {actions}
@@ -254,20 +253,20 @@ export function ErrorState({
     <div
       role="alert"
       style={{
-        border: '1px solid var(--urgency-critical)',
+        borderLeft: '3px solid var(--urgency-critical)',
+        borderTop: '1px solid var(--hairline)',
+        borderRight: '1px solid var(--hairline)',
+        borderBottom: '1px solid var(--hairline)',
         background: 'var(--urgency-critical-tint)',
         color: 'var(--urgency-critical-ink)',
-        borderRadius: 'var(--radius-card)',
-        padding: 18,
+        borderRadius: 'var(--radius-control)',
+        padding: 16,
         display: 'flex',
         flexDirection: 'column',
         gap: 10,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>
-        <AlertIcon size={20} />
-        <span>{title}</span>
-      </div>
+      <strong style={{ fontSize: '1rem' }}>{title}</strong>
       <p>{message}</p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {onRetry && (

@@ -1,17 +1,19 @@
 export { Button, IconButton } from './Button';
+export type { ButtonVariant } from './Button';
 export {
-  Card,
   CopyButton,
+  DefinitionList,
   EmptyState,
   ErrorState,
   Kbd,
   Skeleton,
-  StatusChip,
-  UrgencyChip,
+  StatusLamp,
+  UrgencyTag,
 } from './Chip';
-export { Input, SegmentedControl, Select, Switch, Tabs, Textarea, Tooltip } from './Controls';
+export type { DefinitionEntry } from './Chip';
+export { Input, Popover, SegmentedControl, Select, Switch, Tabs, Textarea, Tooltip } from './Controls';
 export type { SelectOption } from './Controls';
-export { CommandPalette, ConnectionIndicator, Drawer, Modal } from './Overlay';
+export { CommandPalette, ConnectionReadout, Drawer, Modal } from './Overlay';
 export type { PaletteCommand } from './Overlay';
 export { DataTable } from './Table';
 export type { ColumnDef } from './Table';

@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { AlertIcon, CheckIcon, CloseIcon } from '../icons/Icons';
+import { CloseIcon } from '../icons/Icons';
 
 export interface ToastMessage {
   id: number;
@@ -45,11 +45,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             className={`toast-item ${t.tone === 'error' ? 'toast-error' : t.tone === 'ok' ? 'toast-ok' : ''}`}
           >
-            {t.tone === 'error' ? (
-              <AlertIcon size={18} style={{ flexShrink: 0 }} />
-            ) : (
-              <CheckIcon size={18} style={{ flexShrink: 0, color: 'var(--brand)' }} />
-            )}
+            <span
+              aria-hidden="true"
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: 'var(--radius-lamp)',
+                marginTop: 6,
+                flexShrink: 0,
+                background:
+                  t.tone === 'error'
+                    ? 'var(--urgency-critical)'
+                    : t.tone === 'ok'
+                      ? 'var(--signal-500)'
+                      : 'var(--urgency-info)',
+              }}
+            />
             <span style={{ flex: 1 }}>{t.text}</span>
             <button
               type="button"

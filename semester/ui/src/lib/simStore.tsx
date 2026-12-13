@@ -26,6 +26,8 @@ import { useToast } from '../components/ui/Toast';
 
 interface SimContextValue {
   world: WorldView | null;
+  selectedCaseId: string | null;
+  setSelectedCaseId: (id: string | null) => void;
   connected: boolean;
   loadingInitial: boolean;
   lastError: string | null;
@@ -86,6 +88,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
   const { pushToast } = useToast();
 
   const [world, setWorld] = useState<WorldView | null>(null);
+  const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [lastError, setLastError] = useState<string | null>(null);
@@ -166,12 +169,22 @@ export function SimProvider({ children }: { children: ReactNode }) {
 
       if (prev && prev.runId !== next.runId) {
         setActiveScenario(null);
+        setSelectedCaseId(null);
         await loadPolicy(true);
       } else if (
         !activeHashRef.current ||
         (prev && prev.activePolicy.hash !== next.activePolicy.hash && !policyDirtyRef.current)
       ) {
         await loadPolicy(true);
+      }
+
+      if (next.cases.length === 0) {
+        setSelectedCaseId(null);
+      } else {
+        setSelectedCaseId((cur) => {
+          if (cur && next.cases.some((c) => c.caseId === cur)) return cur;
+          return next.pendingOrder[0] ?? next.cases[0]?.caseId ?? null;
+        });
       }
     } catch (err) {
       errorStreakRef.current += 1;
@@ -481,6 +494,8 @@ export function SimProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SimContextValue>(
     () => ({
       world,
+      selectedCaseId,
+      setSelectedCaseId,
       connected,
       loadingInitial,
       lastError,
@@ -517,6 +532,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
     }),
     [
       world,
+      selectedCaseId,
       connected,
       loadingInitial,
       lastError,

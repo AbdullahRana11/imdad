@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
-import { CheckIcon, ChevronIcon } from '../icons/Icons';
+import { ChevronIcon } from '../icons/Icons';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -154,7 +154,7 @@ export function Select<T extends string>({
           onKeyDown={handleKeyDown}
         >
           <span>{current?.label ?? ''}</span>
-          <ChevronIcon size={16} direction={open ? 'up' : 'down'} />
+          <ChevronIcon size={14} direction={open ? 'up' : 'down'} />
         </button>
         {open && (
           <ul id={listId} role="listbox" className="select-menu">
@@ -171,7 +171,6 @@ export function Select<T extends string>({
                 }}
               >
                 <span>{opt.label}</span>
-                {opt.value === value && <CheckIcon size={14} />}
               </li>
             ))}
           </ul>
@@ -206,7 +205,7 @@ export function Switch({
       >
         <span className="switch-thumb" />
       </button>
-      <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--ink-body)' }}>
+      <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--ink-body)' }}>
         {label}
       </span>
     </label>
@@ -239,7 +238,7 @@ export function SegmentedControl<T extends string>({
         >
           {opt.label}
           {opt.count !== undefined && (
-            <span className="mono" style={{ marginInlineStart: 6, opacity: 0.8 }}>
+            <span className="mono" style={{ marginInlineStart: 6, opacity: 0.78 }}>
               {opt.count}
             </span>
           )}
@@ -256,22 +255,27 @@ export function Tabs<T extends string>({
   ariaLabel,
 }: {
   value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
+  options: ReadonlyArray<{ value: T; label: string; count?: number }>;
   onChange: (value: T) => void;
   ariaLabel: string;
 }) {
   return (
-    <div className="seg-control" role="tablist" aria-label={ariaLabel}>
+    <div className="underline-tabs" role="tablist" aria-label={ariaLabel}>
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
           role="tab"
           aria-selected={value === opt.value}
-          className="seg-btn"
+          className="underline-tab"
           onClick={() => onChange(opt.value)}
         >
-          {opt.label}
+          <span>{opt.label}</span>
+          {opt.count !== undefined && (
+            <span className="mono" style={{ fontSize: '0.8rem', opacity: 0.85 }}>
+              {opt.count}
+            </span>
+          )}
         </button>
       ))}
     </div>
@@ -295,5 +299,41 @@ export function Tooltip({ text, children }: { text: string; children: ReactNode 
         </span>
       )}
     </span>
+  );
+}
+
+export function Popover({
+  trigger,
+  children,
+}: {
+  trigger: (props: { open: boolean; toggle: () => void }) => ReactNode;
+  children: (close: () => void) => ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="popover-root" ref={rootRef}>
+      {trigger({ open, toggle: () => setOpen((o) => !o) })}
+      {open && <div className="popover-menu">{children(() => setOpen(false))}</div>}
+    </div>
   );
 }

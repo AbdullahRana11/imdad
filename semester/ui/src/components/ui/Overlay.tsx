@@ -90,7 +90,7 @@ export function Modal({
         <div className="modal-head">
           <h2>{title}</h2>
           <IconButton label="Close dialog" onClick={onClose}>
-            <CloseIcon size={18} />
+            <CloseIcon size={16} />
           </IconButton>
         </div>
         <div className="modal-body">{children}</div>
@@ -134,7 +134,7 @@ export function Drawer({
         <div className="modal-head">
           <h2>{title}</h2>
           <IconButton label="Close panel" onClick={onClose}>
-            <CloseIcon size={18} />
+            <CloseIcon size={16} />
           </IconButton>
         </div>
         <div className="modal-body">{children}</div>
@@ -143,11 +143,11 @@ export function Drawer({
   );
 }
 
-export function ConnectionIndicator({
+export function ConnectionReadout({
   connected,
   lastUpdatedAt,
-  reconnectingLabel,
   connectedLabel,
+  reconnectingLabel,
 }: {
   connected: boolean;
   lastUpdatedAt: number | null;
@@ -158,11 +158,8 @@ export function ConnectionIndicator({
 
   useEffect(() => {
     const refresh = () => {
-      if (!lastUpdatedAt) {
-        setSecondsAgo(0);
-      } else {
-        setSecondsAgo(Math.max(0, Math.floor((Date.now() - lastUpdatedAt) / 1000)));
-      }
+      if (!lastUpdatedAt) setSecondsAgo(0);
+      else setSecondsAgo(Math.max(0, Math.floor((Date.now() - lastUpdatedAt) / 1000)));
     };
     refresh();
     const id = window.setInterval(refresh, 1000);
@@ -178,13 +175,10 @@ export function ConnectionIndicator({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 7,
-        padding: '4px 10px',
-        borderRadius: 'var(--radius-pill)',
-        background: 'var(--topbar-surface)',
-        border: '1px solid var(--topbar-border)',
+        gap: 6,
+        fontFamily: 'var(--font-mono)',
         fontSize: '0.8125rem',
-        fontWeight: 600,
+        fontWeight: 500,
         whiteSpace: 'nowrap',
       }}
     >
@@ -193,8 +187,8 @@ export function ConnectionIndicator({
         style={{
           width: 8,
           height: 8,
-          borderRadius: '50%',
-          background: connected ? 'var(--green-400)' : 'var(--urgency-high)',
+          borderRadius: 'var(--radius-lamp)',
+          background: connected ? 'var(--signal-400)' : 'var(--urgency-high)',
         }}
       />
       <span>{connected ? connectedLabel : reconnectingLabel}</span>
@@ -243,10 +237,10 @@ export function CommandPalette({
     <Modal open={open} title="Command Palette" onClose={onClose}>
       <div style={{ position: 'relative' }}>
         <SearchIcon
-          size={16}
+          size={15}
           style={{
             position: 'absolute',
-            insetInlineStart: 12,
+            insetInlineStart: 10,
             top: '50%',
             transform: 'translateY(-50%)',
             color: 'var(--ink-muted)',
@@ -256,10 +250,10 @@ export function CommandPalette({
           type="text"
           value={query}
           autoFocus
-          placeholder="Type a route or simulation action..."
+          placeholder="Jump to view, scenario, or clock action..."
           aria-label="Filter commands"
           className="cmd-input"
-          style={{ paddingInlineStart: 36 }}
+          style={{ paddingInlineStart: 32 }}
           onChange={(e) => {
             setQuery(e.target.value);
             setSelectedIdx(0);
@@ -281,7 +275,7 @@ export function CommandPalette({
       </div>
       <ul className="palette-list" role="listbox" aria-label="Available commands">
         {filtered.length === 0 ? (
-          <li style={{ padding: '14px 12px', color: 'var(--ink-muted)' }}>
+          <li style={{ padding: '12px 10px', color: 'var(--ink-muted)' }}>
             No matching commands found.
           </li>
         ) : (
@@ -297,7 +291,7 @@ export function CommandPalette({
                 }}
               >
                 <span>
-                  <span style={{ color: 'var(--ink-muted)', marginInlineEnd: 8, fontSize: '0.8rem' }}>
+                  <span style={{ opacity: 0.72, marginInlineEnd: 8, fontSize: '0.8rem' }}>
                     {cmd.section}
                   </span>
                   <strong style={{ fontWeight: 600 }}>{cmd.label}</strong>
