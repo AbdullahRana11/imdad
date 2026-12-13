@@ -4,7 +4,7 @@ import {
   FireTruckIcon,
   RescueRingIcon,
 } from '../../components/icons/Icons';
-import { Button, Card, Modal, StatusChip, Switch } from '../../components/ui';
+import { Button, Modal, StatusLamp } from '../../components/ui';
 import type { Binding, Capability, UnitSnapshot, UnitStatus } from '../../lib/schemas';
 import { useSettings } from '../../lib/settingsStore';
 import { useSim } from '../../lib/simStore';
@@ -12,24 +12,24 @@ import { useSim } from '../../lib/simStore';
 function CapabilityGlyph({ capability }: { capability: Capability }) {
   switch (capability) {
     case 'ambulance':
-      return <AmbulanceIcon size={17} style={{ color: 'var(--brand)' }} />;
+      return <AmbulanceIcon size={16} style={{ color: 'var(--brand)', flexShrink: 0 }} />;
     case 'fire':
-      return <FireTruckIcon size={17} style={{ color: 'var(--urgency-high)' }} />;
+      return <FireTruckIcon size={16} style={{ color: 'var(--urgency-high)', flexShrink: 0 }} />;
     case 'rescue':
-      return <RescueRingIcon size={17} style={{ color: 'var(--urgency-info)' }} />;
+      return <RescueRingIcon size={16} style={{ color: 'var(--urgency-info)', flexShrink: 0 }} />;
   }
 }
 
-function unitStatusBadge(status: UnitStatus) {
+function renderUnitLamp(status: UnitStatus) {
   switch (status) {
     case 'available':
-      return <StatusChip compact tone="standard" label="Available" />;
+      return <StatusLamp tone="standard" label="AVAILABLE" />;
     case 'held':
-      return <StatusChip compact tone="high" label="Held" />;
+      return <StatusLamp tone="high" label="HELD" />;
     case 'assigned':
-      return <StatusChip compact tone="info" label="Assigned (sim)" />;
+      return <StatusLamp tone="info" label="ASSIGNED" />;
     case 'unavailable':
-      return <StatusChip compact tone="unknown" label="Offline" className="pattern-offline" />;
+      return <StatusLamp tone="unknown" label="OFFLINE" />;
   }
 }
 
@@ -49,6 +49,8 @@ export function FleetBoard({
     boundCaseId: string;
   } | null>(null);
 
+  const availCount = units.filter((u) => u.status === 'available').length;
+
   const grouped = useMemo(() => {
     const map = new Map<string, UnitSnapshot[]>();
     for (const u of units) {
@@ -62,63 +64,68 @@ export function FleetBoard({
   const handleToggle = (u: UnitSnapshot) => {
     const nextServiceable = !u.serviceable;
     if (!nextServiceable && (u.status === 'assigned' || u.status === 'held')) {
-      const activeBinding = bindings.find((b) => b.unitId === u.id);
-      setConfirmUnit({ unit: u, boundCaseId: activeBinding?.caseId ?? 'active case' });
+      const binding = bindings.find((b) => b.unitId === u.id);
+      setConfirmUnit({ unit: u, boundCaseId: binding?.caseId ?? 'active case' });
       return;
     }
     void toggleUnitAvailability(u.id, nextServiceable);
   };
 
   return (
-    <Card variant="panel" className="fleet-pane" style={{ padding: 0 }}>
-      <div className="panel-sticky-head">
-        <div className="panel-head-row">
-          <h2>{strings.fleetTitle}</h2>
-          <span className="mono" style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
-            {units.filter((u) => u.status === 'available').length} / {units.length} avail
+    <section className="right-half" aria-label="Simulated fleet">
+      <div className="rail-sticky-head">
+        <div className="rail-head-top">
+          <div>
+            <span className="eyebrow">Roster</span>
+            <h2 style={{ fontSize: '1.25rem' }}>{strings.fleetTitle}</h2>
+          </div>
+          <span className="mono" style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--ink)' }}>
+            {availCount} / {units.length} avail
           </span>
         </div>
       </div>
 
-      <div className="panel-scroll-body" style={{ gap: 14 }}>
+      <div className="rail-scroll">
         {grouped.map(([zoneId, zoneUnits]) => (
           <div key={zoneId}>
-            <div className="zone-group-title">{zoneId}</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {zoneUnits.map((u) => (
-                <div
-                  key={u.id}
-                  className={`unit-tile ${u.status === 'unavailable' ? 'pattern-offline' : ''}`}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <CapabilityGlyph capability={u.capability} />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span className="unit-code">{u.id}</span>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                        {u.capability}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {unitStatusBadge(u.status)}
-                    <Switch
-                      checked={u.serviceable}
-                      disabled={!connected || busyAction === `avail:${u.id}`}
-                      label={u.serviceable ? 'Online' : 'Offline'}
-                      onChange={() => handleToggle(u)}
-                    />
+            <div className="zone-mini-head">{zoneId}</div>
+            {zoneUnits.map((u) => (
+              <div
+                key={u.id}
+                className={`fleet-row ${u.status === 'unavailable' ? 'pattern-offline' : ''}`}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                  <CapabilityGlyph capability={u.capability} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <span className="mono" style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)' }}>
+                      {u.id}
+                    </span>
+                    <span style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>
+                      {u.capability}
+                    </span>
                   </div>
                 </div>
-              ))}
-            </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  {renderUnitLamp(u.status)}
+                  <button
+                    type="button"
+                    className="text-action-btn"
+                    disabled={!connected || busyAction === `avail:${u.id}`}
+                    onClick={() => handleToggle(u)}
+                  >
+                    {u.serviceable ? 'Set offline' : 'Set online'}
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         ))}
       </div>
 
       <Modal
         open={confirmUnit !== null}
-        title={`Set ${confirmUnit?.unit.id ?? 'unit'} Offline`}
+        title={`Set ${confirmUnit?.unit.id ?? 'unit'} offline`}
         onClose={() => setConfirmUnit(null)}
         footer={
           <>
@@ -135,7 +142,7 @@ export function FleetBoard({
                 }
               }}
             >
-              Confirm Set Offline
+              Confirm set offline
             </Button>
           </>
         }
@@ -144,9 +151,9 @@ export function FleetBoard({
           Unit <strong className="mono">{confirmUnit?.unit.id}</strong> is currently{' '}
           <strong>{confirmUnit?.unit.status}</strong> on case{' '}
           <strong className="mono">{confirmUnit?.boundCaseId}</strong>. Setting it offline releases
-          the binding and triggers deterministic failover routing if another eligible unit exists.
+          its active binding and triggers deterministic failover routing if another eligible unit exists.
         </p>
       </Modal>
-    </Card>
+    </section>
   );
 }
