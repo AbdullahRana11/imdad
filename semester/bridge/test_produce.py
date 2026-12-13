@@ -130,3 +130,61 @@ def test_bridge_offline_blocks_non_loopback_and_retries_only_5xx(capsys):
     assert len(out) == 1
     parsed = json.loads(out[0])
     assert parsed["type"] == "facts"
+
+
+def test_bridge_urdu_negation_fire_suppression_and_http_retry_bounds(tmp_path):
+    # Multi-turn Urdu fire -> explicit Urdu negation yields fire_tag_suppressed
+    neg_jsonl = tmp_path / "neg.jsonl"
+    neg_jsonl.write_text(
+        '{"kind":"turn","caseId":"C9","seq":1,"role":"caller","final":true,"text":"گاڑی میں آگ لگ گئی ہے۔"}\n'
+        '{"kind":"turn","caseId":"C9","seq":2,"role":"caller","final":true,"text":"آگ نہیں لگی، بس دھواں ہے۔"}\n',
+        encoding="utf-8",
+    )
+    evs = produce.build_scenario_events("custom", run_id="demo1", input_path=str(neg_jsonl))
+    rev2 = evs[1]["data"]
+    assert "fire" not in rev2["tags"]
+    assert rev2["hazards"]["fire"] == "denied"
+    assert "fire_tag_suppressed" in rev2["flags"]
+
+    # Mock HTTP 503 retries up to 3 times with identical eventId, then succeeds on 4th attempt
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    attempts = []
+
+    class FakeResp:
+        def __init__(self, body: bytes):
+            self._body = body
+
+        def read(self):
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req, timeout=3.0):
+        attempts.append(json.loads(req.data.decode("utf-8"))["eventId"])
+        if len(attempts) <= 3:
+            raise HTTPError(req.full_url, 503, "Busy", {}, BytesIO(b'{"code":"CAPACITY_EXCEEDED"}'))
+        return FakeResp(b'{"runId":"demo1","eventId":"e1","seq":1}')
+
+    with patch.object(produce, "urlopen", side_effect=fake_urlopen):
+        receipt = produce.post_event_with_retries("http://127.0.0.1:8314", evs[0])
+    assert receipt["seq"] == 1
+    assert len(attempts) == 4
+    assert len(set(attempts)) == 1  # identical eventId across retries
+
+    # 4xx aborts immediately with zero retries
+    attempts_4xx = []
+
+    def fake_409(req, timeout=3.0):
+        attempts_4xx.append(1)
+        raise HTTPError(req.full_url, 409, "Conflict", {}, BytesIO(b'{"code":"STALE_REVISION"}'))
+
+    with patch.object(produce, "urlopen", side_effect=fake_409):
+        with pytest.raises(RuntimeError, match="Client error 409"):
+            produce.post_event_with_retries("http://127.0.0.1:8314", evs[0])
+    assert len(attempts_4xx) == 1
