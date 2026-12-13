@@ -30,3 +30,7 @@
 
 ## ADR-07: Legacy Behavior Wins on Conflicts (Existing `backend/assess.py` & `web/`)
 - **Resolution:** In `backend/assess.py`, `_validate_and_map` keeps its exact output dictionary shape and tag ordering. Stricter SE314 requirements (such as `place_text` <= 256 chars, `affected` <= 1,000,000, `fire_tag_suppressed` flag, and conflict diagnostics when both `explicit_referral` and `explicit_non_emergency` are true) are applied in `semester/bridge/produce.py` rather than altering legacy `/api/v1` behavior, except for the two documented bug fixes (B01 and B02 rejecting `bool` as `int`) and extracting `_normalize_facts`.
+
+## ADR-08: Appendix C (`default.idrl`) Rule 10 vs. Part 2.3 Row 10 Summary
+- **Observation:** Part 2.3 Row 10 ("Weak fire tag: fire tag only, unknown fire, place present") summarizes expected matches as `10 in 1.1 and no match in 1.0`. However, Appendix C (`default.idrl`) Rule 10 (`insufficient_detail`, priority 10) copied verbatim still includes `TAG "fire"` inside `WHEN NOT (TAG "crash" OR TAG "medical" OR TAG "fire" ...)`, identical to Appendix B (`assignment2.idrl`).
+- **Resolution:** Keep Appendix C (`default.idrl`) verbatim as mandated by Part 2.1 ("Copy Appendix A to Idrl.g4, B to test resources only, C to default.idrl"). Under verbatim Appendix C, a `fire` tag with unknown `fire` hazard produces no rule matches (`[]`) and defaults independently to `clarify` / `unknown` with empty resources, matching the summary's action/urgency/resources while accurately reflecting the verbatim policy text.
