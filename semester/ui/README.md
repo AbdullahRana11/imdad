@@ -1,21 +1,29 @@
-# Imdad Simulation UI (`semester/ui`)
+# Imdad (امداد) Simulation UI — "Field Instrument" (`semester/ui`)
 
-Offline, symbolic, rule-based emergency dispatch **support simulation** frontend for SE314 ("Calm Command").
+Offline, symbolic, rule-based emergency dispatch **support simulation** console for SE314.
 
-> **Simulation Notice:** Imdad is an educational simulation. It uses fictional unit rosters, a synthetic 6-zone Rawalpindi/Islamabad graph, and offline symbolic IDRL rules. It is not approved by Rescue 1122 and never connects to live dispatch systems.
+> **Simulation Notice:** Imdad is an educational simulation. It uses fictional rosters, synthetic ETAs on a 6-zone Rawalpindi/Islamabad graph, and an offline symbolic IDRL engine. It is not Rescue 1122 approved and never connects to live dispatch.
 
-## Audit & Contract Inventory
+## Design System: Field Instrument
 
-### Preserved HTTP Endpoints (`http://127.0.0.1:8314`)
-- `GET /sim/v1/health` -> simulation status, `runId`, `now`, `seq`, `policyHash`, `workerCount`
-- `GET /sim/v1/state` -> `WorldView` polled single-in-flight every `500 ms` with sequence guard & exponential error backoff
-- `GET /sim/v1/policy` -> `{ source, hash, rules[] }`
-- `GET /sim/v1/journal` -> `application/x-ndjson` download (`imdad-sim-journal.jsonl`)
-- `POST /sim/v1/scenario` (`X-Imdad-Simulation: 1`) -> load `"compound"`, `"threshold"`, or `"contention"`
-- `POST /sim/v1/events` -> `"tick"`, `"pin"`, `"approve"`, `"retry"`, `"close"`, `"availability"`
-- `POST /sim/v1/policy/validate` -> `{ valid, diagnostics[], candidateHash, rules[] }`
-- `POST /sim/v1/policy/activate` -> `{ runId, eventId, source, expectedHash }` (handles `STALE_POLICY_HASH`)
-- `POST /sim/v1/reset` -> `{ currentRunId, newRunId, fixture }`
+- **Elevated Plates (2 max per screen):**
+  1. `SituationStage`: dark Pine (`#071A14`–`#0B2A21`) plate hosting the cartographic/transit zone network, capability arc gauges, unit markers, confirmed pin ripple, and real-graph hop rings.
+  2. `DecisionSlip`: white (`#FFFFFF`) sheet overlapping the Stage bottom by `48px`, presenting the IDRL suggestion (`pending operator review`) and inline 5-step `PipelineTrack`.
+- **Flat Structural Rails:** `--page` (`#F5F7F4`) and `--rail` (`#EEF2EE`) with `2%` paper grain and `1px` hairlines (`#D7DFD8`) replacing generic stacked cards.
+- **Role-Mixed Radii:** `2px` rectangular urgency tags (sole chip style), `4px` buttons/inputs/Brass simulation stamp, `14px` elevated plates, `full` status lamps.
+- **Typography & Self-Hosted OFL Fonts (`public/fonts/`):**
+  - Display & Case Titles: **Mona Sans** (SIL OFL 1.1, variable `wght 200..900`, `wdth 75..125`).
+  - Readouts, Unit Codes & Eyebrows: **Martian Mono** (SIL OFL 1.1, variable).
+  - Policy Source & Journal: **JetBrains Mono** (SIL OFL 1.1).
+  - Urdu / RTL: **Noto Nastaliq Urdu** (SIL OFL 1.1).
+
+## Pipeline Step Derivation (`src/lib/pipeline.ts`)
+
+1. `Facts read`: `done` when `revision >= 1`.
+2. `Pin confirmed`: `done` when `pin.confirmed === true`; `blocked` (`UNCONFIRMED_PIN`) when `phase === 'needs_pin'` or `suggest_dispatch` requests resources without a confirmed pin — hosts inline zone selector + `Confirm simulated pin`.
+3. `Routing computed`: `done` when `Object.keys(candidates).length > 0`; `blocked` on `manual_review` (`POLICY_CONFLICT`) or confirmed-pin shortage; `pending` for non-dispatch actions.
+4. `Suggestion ready`: `done` when active bindings exist or non-dispatch decision requires no hold; `blocked` on `paused` (`HOLD_EXPIRED`), `manual_review`, or unmet `missingCapabilities` (`SHORTAGE`).
+5. `Operator review`: `done` when `closed` or all bindings are `assigned`; `active` when any binding is `held` (inline hold countdown + `Approve suggested unit`) or `review` / `manual_review`.
 
 ## Development & Build
 
@@ -23,25 +31,9 @@ Offline, symbolic, rule-based emergency dispatch **support simulation** frontend
 cd semester/ui
 npm install
 npm run typecheck
+npm run lint
 npm run test
 npm run build     # emits into ../src/main/resources/public/
 ```
 
-When developing locally alongside the Java server (`127.0.0.1:8314`):
-
-```powershell
-npm run dev       # Vite dev server on :5173 proxying /sim -> 127.0.0.1:8314
-```
-
-## Architecture
-
-- `src/styles/tokens.css` — Light and Night Shift tokens, Cabinet Grotesk / Atkinson Hyperlegible Next / JetBrains Mono / Noto Nastaliq Urdu font stacks, scale, radii, layered shadows.
-- `src/lib/` — Zod schemas, typed `/sim/v1/*` client, single-in-flight polling store, Diff-Lite comparator, i18n (English + Urdu RTL), Web Audio tone helper.
-- `src/components/` — Duotone 24px `1.75px` SVG icon set, shield-droplet logo, accessible primitives (`Select`, `Modal`, `Toast`, `UrgencyChip`, `StatusChip`, `CommandPalette`).
-- `src/features/` — Lazy-loaded route features: `operations`, `policy` (CodeMirror 6), `audit`, `settings`, `help`, `legal`, `styleguide`, `notfound`.
-
-## Adding a Route
-
-1. Add a lazy page component under `src/features/<name>/<Name>Page.tsx`.
-2. Register the route metadata (`path`, `title`, `description`) in `src/app/routes.tsx`.
-3. Add the route path to `SPA_ROUTES` in `semester/src/main/java/pk/edu/imdad/api/SimulationServer.java` so direct browser refreshes return HTTP `200` with `/public/index.html`.
+When adding a route: register lazy component + metadata in `src/app/routes.tsx` and allowlist the path in `SPA_ROUTES` inside `semester/src/main/java/pk/edu/imdad/api/SimulationServer.java`.
