@@ -1,7 +1,12 @@
 package pk.edu.imdad.agent;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import pk.edu.imdad.idrl.Effect;
+import pk.edu.imdad.idrl.PolicyNode;
+import pk.edu.imdad.idrl.RuleNode;
 import pk.edu.imdad.model.CompiledPolicy;
 import pk.edu.imdad.model.Decision;
 import pk.edu.imdad.model.Facts;
@@ -35,13 +40,30 @@ public final class TriageAgent {
     }
 
     /**
-     * Extracts names of matched rules from {@code decision} that declare at least one resource.
+     * Returns the highest priority among matched rules in {@code decision} that declare at least
+     * one {@code DISPATCH} resource effect, or 0 if none matched.
      *
      * @param decision evaluated decision
      * @param policy active policy
      * @return highest matching resource-producing rule priority, or 0 if none
      */
     public int highestResourcePriority(Decision decision, CompiledPolicy policy) {
-        throw new UnsupportedOperationException("TriageAgent.highestResourcePriority not implemented yet");
+        Objects.requireNonNull(decision, "decision");
+        Objects.requireNonNull(policy, "policy");
+        if (!(policy.astRoot() instanceof PolicyNode node)) {
+            return 0;
+        }
+        Map<String, RuleNode> byName = new HashMap<>();
+        for (RuleNode r : node.rules()) {
+            byName.put(r.name(), r);
+        }
+        int best = 0;
+        for (String ruleName : decision.rules()) {
+            RuleNode r = byName.get(ruleName);
+            if (r != null && r.effects().stream().anyMatch(e -> e instanceof Effect.Dispatch)) {
+                best = Math.max(best, r.priority());
+            }
+        }
+        return best;
     }
 }
