@@ -13,12 +13,11 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import type { Diagnostic } from '../../lib/schemas';
-import { useSettings } from '../../lib/settingsStore';
 import {
-  idrlDarkHighlight,
-  idrlEditorTheme,
   idrlLanguage,
-  idrlLightHighlight,
+  idrlPineNightHighlight,
+  idrlPineNightTheme,
+  idrlPriorityWidgets,
 } from './idrlLanguage';
 
 export interface IdrlEditorHandle {
@@ -58,11 +57,9 @@ export const IdrlCodeEditor = forwardRef<
   { value, diagnostics, softWrap, onChange, onCursorChange, onActiveRuleChange },
   ref,
 ) {
-  const { resolvedTheme } = useSettings();
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const wrapCompartment = useRef(new Compartment()).current;
-  const themeCompartment = useRef(new Compartment()).current;
   const lintCompartment = useRef(new Compartment()).current;
   const onChangeRef = useRef(onChange);
   const onCursorRef = useRef(onCursorChange);
@@ -89,8 +86,9 @@ export const IdrlCodeEditor = forwardRef<
         indentOnInput(),
         bracketMatching(),
         idrlLanguage,
-        idrlEditorTheme,
-        themeCompartment.of(resolvedTheme === 'dark' ? idrlDarkHighlight : idrlLightHighlight),
+        idrlPineNightTheme,
+        idrlPineNightHighlight,
+        idrlPriorityWidgets,
         wrapCompartment.of(softWrap ? EditorView.lineWrapping : []),
         lintGutter(),
         lintCompartment.of(linter((v) => buildCmDiagnostics(v.state.doc, diagnosticsRef.current))),
@@ -134,7 +132,6 @@ export const IdrlCodeEditor = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync external document changes (e.g. initial fetch, reset, revert)
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
@@ -146,22 +143,18 @@ export const IdrlCodeEditor = forwardRef<
     }
   }, [value]);
 
-  // Reconfigure wrap/theme/diagnostics dynamically
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     view.dispatch({
       effects: [
         wrapCompartment.reconfigure(softWrap ? EditorView.lineWrapping : []),
-        themeCompartment.reconfigure(
-          resolvedTheme === 'dark' ? idrlDarkHighlight : idrlLightHighlight,
-        ),
         lintCompartment.reconfigure(
           linter((v) => buildCmDiagnostics(v.state.doc, diagnostics)),
         ),
       ],
     });
-  }, [softWrap, resolvedTheme, diagnostics, wrapCompartment, themeCompartment, lintCompartment]);
+  }, [softWrap, diagnostics, wrapCompartment, lintCompartment]);
 
   useImperativeHandle(
     ref,

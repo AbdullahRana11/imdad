@@ -1,11 +1,28 @@
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
-import { EditorView } from '@codemirror/view';
+import { RangeSetBuilder } from '@codemirror/state';
+import {
+  Decoration,
+  EditorView,
+  ViewPlugin,
+  WidgetType,
+  type DecorationSet,
+  type ViewUpdate,
+} from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 
-const RULE_KEYWORDS = new Set(['RULE', 'PRIORITY', 'WHEN', 'THEN']);
-const EFFECT_KEYWORDS = new Set(['DISPATCH', 'ACTION', 'URGENCY', 'NOTE']);
-const CONDITION_KEYWORDS = new Set(['TAG', 'HAZARD', 'EVIDENCE', 'FLAG', 'AFFECTED', 'IS', 'HAS', 'IN']);
-const LOGIC_KEYWORDS = new Set(['AND', 'OR', 'NOT']);
+const KEY_WORDS = new Set(['RULE', 'WHEN', 'THEN', 'AND', 'OR', 'NOT', 'PRIORITY']);
+const ACTION_WORDS = new Set(['DISPATCH', 'ACTION', 'URGENCY', 'NOTE']);
+const FACT_WORDS = new Set([
+  'TAG',
+  'HAZARD',
+  'EVIDENCE',
+  'FLAG',
+  'AFFECTED',
+  'PLACE_PRESENT',
+  'IS',
+  'HAS',
+  'IN',
+]);
 
 export const idrlLanguage = StreamLanguage.define({
   token(stream) {
@@ -30,10 +47,9 @@ export const idrlLanguage = StreamLanguage.define({
 
     if (stream.match(/[A-Za-z_][A-Za-z0-9_-]*/)) {
       const word = stream.current().toUpperCase();
-      if (RULE_KEYWORDS.has(word)) return 'keyword';
-      if (EFFECT_KEYWORDS.has(word)) return 'definitionKeyword';
-      if (CONDITION_KEYWORDS.has(word)) return 'propertyName';
-      if (LOGIC_KEYWORDS.has(word)) return 'logicOperator';
+      if (KEY_WORDS.has(word)) return 'keyword';
+      if (ACTION_WORDS.has(word)) return 'definitionKeyword';
+      if (FACT_WORDS.has(word)) return 'propertyName';
       return 'variableName';
     }
 
@@ -42,73 +58,119 @@ export const idrlLanguage = StreamLanguage.define({
   },
 });
 
-export const idrlLightHighlight = syntaxHighlighting(
+/* Deliberate elevated "Pine Night" syntax highlight palette (AA+ verified on #071A14) */
+export const idrlPineNightHighlight = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: tags.keyword, color: '#07392A', fontWeight: '700' },
-    { tag: tags.definitionKeyword, color: '#0C6B4A', fontWeight: '700' },
-    { tag: tags.propertyName, color: '#0B4163', fontWeight: '700' },
-    { tag: tags.logicOperator, color: '#643700', fontWeight: '700' },
-    { tag: tags.string, color: '#26413A' },
-    { tag: tags.number, color: '#781510', fontWeight: '600' },
-    { tag: tags.comment, color: '#53695F', fontStyle: 'italic' },
-    { tag: tags.operator, color: '#53695F' },
-    { tag: tags.variableName, color: '#08241B', fontWeight: '600' },
+    { tag: tags.keyword, color: '#8CF0BE', fontWeight: '700' },
+    { tag: tags.definitionKeyword, color: '#6FE3D2', fontWeight: '700' },
+    { tag: tags.propertyName, color: '#C6F26A', fontWeight: '600' },
+    { tag: tags.string, color: '#E5DEC9' },
+    { tag: tags.number, color: '#F0DFAE', fontWeight: '600' },
+    { tag: tags.comment, color: '#8BA399', fontStyle: 'italic' },
+    { tag: tags.operator, color: '#98B5A8' },
+    { tag: tags.variableName, color: '#FFFFFF', fontWeight: '600' },
   ]),
 );
 
-export const idrlDarkHighlight = syntaxHighlighting(
-  HighlightStyle.define([
-    { tag: tags.keyword, color: '#86E8BE', fontWeight: '700' },
-    { tag: tags.definitionKeyword, color: '#43D197', fontWeight: '700' },
-    { tag: tags.propertyName, color: '#7FF0DC', fontWeight: '700' },
-    { tag: tags.logicOperator, color: '#FFE6BD', fontWeight: '700' },
-    { tag: tags.string, color: '#D2ECE1' },
-    { tag: tags.number, color: '#FFDAD6', fontWeight: '600' },
-    { tag: tags.comment, color: '#98C0AF', fontStyle: 'italic' },
-    { tag: tags.operator, color: '#98C0AF' },
-    { tag: tags.variableName, color: '#F2FDF8', fontWeight: '600' },
-  ]),
+export const idrlPineNightTheme = EditorView.theme(
+  {
+    '&': {
+      height: '100%',
+      fontSize: '14px',
+      fontFamily: 'var(--font-code)',
+      backgroundColor: '#071A14',
+      color: '#FFFFFF',
+    },
+    '.cm-scroller': {
+      overflow: 'auto',
+      fontFamily: 'var(--font-code)',
+      lineHeight: '1.65',
+    },
+    '.cm-gutters': {
+      backgroundColor: '#05140F',
+      color: '#8BA399',
+      borderRight: '1px solid rgba(140, 240, 190, 0.14)',
+      fontFamily: 'var(--font-code)',
+    },
+    '.cm-activeLineGutter': {
+      backgroundColor: '#0B2A21',
+      color: '#C6F26A',
+    },
+    '.cm-activeLine': {
+      backgroundColor: 'rgba(25, 178, 107, 0.1)',
+    },
+    '.cm-cursor': {
+      borderLeftColor: '#6FE3D2',
+      borderLeftWidth: '2px',
+    },
+    '.cm-selectionBackground, ::selection': {
+      backgroundColor: 'rgba(111, 227, 210, 0.24) !important',
+    },
+    '.cm-diagnostic-error': {
+      borderBottom: '2px wavy #FF6B57',
+    },
+    '.cm-lintRange-error': {
+      backgroundImage: 'none',
+      textDecoration: 'underline wavy #FF6B57',
+      textUnderlineOffset: '3px',
+    },
+    '.cm-priority-widget': {
+      display: 'inline-block',
+      marginLeft: '10px',
+      padding: '1px 6px',
+      borderRadius: '2px',
+      border: '1px solid rgba(240, 223, 174, 0.4)',
+      backgroundColor: 'rgba(199, 154, 43, 0.16)',
+      color: '#F0DFAE',
+      fontFamily: 'var(--font-mono)',
+      fontSize: '11px',
+      fontWeight: '600',
+      verticalAlign: 'middle',
+      userSelect: 'none',
+    },
+  },
+  { dark: true },
 );
 
-export const idrlEditorTheme = EditorView.theme({
-  '&': {
-    height: '100%',
-    fontSize: '14.5px',
-    fontFamily: 'var(--font-mono)',
-    backgroundColor: 'var(--surface)',
-    color: 'var(--ink)',
+class PriorityBadgeWidget extends WidgetType {
+  readonly priority: string;
+  constructor(priority: string) {
+    super();
+    this.priority = priority;
+  }
+  toDOM(): HTMLElement {
+    const span = document.createElement('span');
+    span.className = 'cm-priority-widget';
+    span.textContent = `P${this.priority}`;
+    span.title = `Rule precedence priority ${this.priority}`;
+    return span;
+  }
+}
+
+function buildPriorityDecorations(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  const doc = view.state.doc;
+  for (let ln = 1; ln <= doc.lines; ln++) {
+    const line = doc.line(ln);
+    const match = line.text.match(/^\s*RULE\s+[A-Za-z_][A-Za-z0-9_-]*\s+PRIORITY\s+(\d+)/i);
+    if (match && match[1]) {
+      builder.add(line.to, line.to, Decoration.widget({ widget: new PriorityBadgeWidget(match[1]), side: 1 }));
+    }
+  }
+  return builder.finish();
+}
+
+export const idrlPriorityWidgets = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = buildPriorityDecorations(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildPriorityDecorations(update.view);
+      }
+    }
   },
-  '.cm-scroller': {
-    overflow: 'auto',
-    fontFamily: 'var(--font-mono)',
-    lineHeight: '1.6',
-  },
-  '.cm-gutters': {
-    backgroundColor: 'var(--surface-subtle)',
-    color: 'var(--ink-muted)',
-    borderRight: '1px solid var(--hairline)',
-    fontFamily: 'var(--font-mono)',
-  },
-  '.cm-activeLineGutter': {
-    backgroundColor: 'var(--green-100)',
-    color: 'var(--urgency-standard-ink)',
-  },
-  '.cm-activeLine': {
-    backgroundColor: 'rgba(15, 138, 95, 0.06)',
-  },
-  '.cm-cursor': {
-    borderLeftColor: 'var(--brand)',
-    borderLeftWidth: '2px',
-  },
-  '.cm-selectionBackground, ::selection': {
-    backgroundColor: 'rgba(20, 184, 176, 0.22) !important',
-  },
-  '.cm-diagnostic-error': {
-    borderBottom: '2px wavy var(--urgency-critical)',
-  },
-  '.cm-lintRange-error': {
-    backgroundImage: 'none',
-    textDecoration: 'underline wavy var(--urgency-critical)',
-    textUnderlineOffset: '3px',
-  },
-});
+  { decorations: (v) => v.decorations },
+);

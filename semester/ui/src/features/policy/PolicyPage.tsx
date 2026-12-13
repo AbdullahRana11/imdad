@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  AlertIcon,
-  CheckIcon,
-  RewindIcon,
-  SearchIcon,
-  ShieldIcon,
-} from '../../components/icons/Icons';
-import { Button, Card, CopyButton, Modal, StatusChip } from '../../components/ui';
+import { Button, CopyButton, Modal, StatusLamp } from '../../components/ui';
 import { formatShortHash } from '../../lib/format';
 import { computePolicyDiffLite } from '../../lib/policyDiff';
 import { useSettings } from '../../lib/settingsStore';
@@ -19,6 +12,7 @@ export default function PolicyPage() {
   const { strings } = useSettings();
   const {
     world,
+    selectedCaseId,
     connected,
     busyAction,
     activePolicyHash,
@@ -58,7 +52,7 @@ export default function PolicyPage() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [policyDirty]);
 
-  // Support deep link /policy?rule=RULE_NAME from Operations
+  // Support deep link /policy?rule=RULE_NAME from Operations Decision Slip
   useEffect(() => {
     if (initialRuleParam && policyDraft) {
       const id = window.setTimeout(() => {
@@ -81,17 +75,20 @@ export default function PolicyPage() {
     [activePolicyRules, outlineRules],
   );
 
-  const stateBadge = (() => {
-    if (diagnostics.length > 0) {
-      return <StatusChip tone="critical" label="INVALID" />;
-    }
-    if (!policyDirty && policyValid) {
-      return <StatusChip tone="standard" label="CLEAN" />;
-    }
-    if (policyValid) {
-      return <StatusChip tone="standard" label="VALID" />;
-    }
-    return <StatusChip tone="high" label="MODIFIED" />;
+  const selectedCase = useMemo(
+    () => world?.cases.find((c) => c.caseId === selectedCaseId) ?? null,
+    [world?.cases, selectedCaseId],
+  );
+  const triggeredBySelected = useMemo(
+    () => new Set((selectedCase?.decision?.rules ?? []).map((r) => r.toLowerCase())),
+    [selectedCase],
+  );
+
+  const stateLamp = (() => {
+    if (diagnostics.length > 0) return <StatusLamp tone="critical" label="INVALID" />;
+    if (!policyDirty && policyValid) return <StatusLamp tone="standard" label="CLEAN" />;
+    if (policyValid) return <StatusLamp tone="standard" label="VALID" />;
+    return <StatusLamp tone="high" label="MODIFIED" />;
   })();
 
   const canActivate =
@@ -103,28 +100,30 @@ export default function PolicyPage() {
 
   return (
     <div className="policy-shell">
-      {/* Left 60%: CodeMirror 6 Policy Editor */}
-      <Card variant="panel" className="policy-editor-pane" style={{ padding: 0 }}>
-        <div className="policy-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: 'var(--text-xl)' }}>{strings.policySourceTitle}</h1>
-            {stateBadge}
+      {/* Left 60%: Pine Night CodeMirror 6 Elevated Plate */}
+      <section className="policy-editor-col" aria-label="IDRL policy editor workspace">
+        <div className="policy-header-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+            <div>
+              <span className="eyebrow">IDRL 1.1 Runtime</span>
+              <h1 style={{ fontSize: '1.5rem' }}>{strings.policySourceTitle}</h1>
+            </div>
+            {stateLamp}
             {policyDirty && (
-              <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--urgency-high-ink)' }}>
-                Unsaved changes
+              <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--urgency-high-ink)', fontWeight: 600 }}>
+                Unsaved edits
               </span>
             )}
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>Active hash</span>
-            <span style={{ color: 'var(--topbar-ink)', background: 'var(--green-800)', borderRadius: 'var(--radius-control)' }}>
-              <CopyButton
-                value={activePolicyHash || '-'}
-                label="active policy hash"
-                displayText={formatShortHash(activePolicyHash, 12)}
-              />
-            </span>
+            <span className="eyebrow">Active hash</span>
+            <CopyButton
+              value={activePolicyHash || '-'}
+              label="active policy hash"
+              displayText={formatShortHash(activePolicyHash, 12)}
+              onDark={false}
+            />
           </div>
         </div>
 
@@ -132,8 +131,9 @@ export default function PolicyPage() {
           <div
             role="alert"
             style={{
-              padding: '10px 18px',
-              borderBottom: '1px solid var(--urgency-high)',
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-control)',
+              borderInlineStart: '3px solid var(--urgency-high)',
               background: 'var(--urgency-high-tint)',
               color: 'var(--urgency-high-ink)',
               display: 'flex',
@@ -141,30 +141,25 @@ export default function PolicyPage() {
               justifyContent: 'space-between',
               gap: 10,
               flexWrap: 'wrap',
-              fontSize: 'var(--text-sm)',
+              fontSize: '0.875rem',
             }}
           >
             <span>
-              <strong>Active policy changed externally.</strong> Reload active metadata without losing your draft, then validate again.
+              <strong>Active policy changed externally.</strong> Reload active metadata without losing your draft.
             </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => void reloadExternalPolicyMetadata()}
-            >
+            <Button variant="secondary" size="sm" onClick={() => void reloadExternalPolicyMetadata()}>
               Reload Active Metadata (Keep Draft)
             </Button>
           </div>
         )}
 
-        <div className="policy-toolbar">
+        <div className="policy-action-row">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <Button
               variant="secondary"
               size="sm"
               disabled={!connected || busyAction !== null}
               loading={busyAction === 'validate'}
-              icon={<CheckIcon size={15} />}
               onClick={() => void validateDraft()}
             >
               {strings.validate}
@@ -174,7 +169,6 @@ export default function PolicyPage() {
               size="sm"
               disabled={!canActivate}
               loading={busyAction === 'activate'}
-              icon={<ShieldIcon size={15} />}
               onClick={() => setConfirmActivateOpen(true)}
             >
               {strings.activatePolicy}
@@ -183,7 +177,6 @@ export default function PolicyPage() {
               variant="ghost"
               size="sm"
               disabled={!connected || (!policyDirty && diagnostics.length === 0)}
-              icon={<RewindIcon size={15} />}
               onClick={() => {
                 if (policyDirty) setConfirmRevertOpen(true);
                 else revertPolicyDraft();
@@ -193,27 +186,17 @@ export default function PolicyPage() {
             </Button>
           </div>
 
-          <div style={{ display: 'flex', gap: 8 }}>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<SearchIcon size={14} />}
-              onClick={() => editorRef.current?.openFind()}
-            >
+          <div style={{ display: 'flex', gap: 6 }}>
+            <Button variant="ghost" size="sm" onClick={() => editorRef.current?.openFind()}>
               Find
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={softWrap}
-              onClick={() => setSoftWrap((w) => !w)}
-            >
+            <Button variant="ghost" size="sm" aria-pressed={softWrap} onClick={() => setSoftWrap((w) => !w)}>
               Wrap: {softWrap ? 'On' : 'Off'}
             </Button>
           </div>
         </div>
 
-        <div className="cm-wrapper">
+        <div className="pine-editor-plate">
           <IdrlCodeEditor
             ref={editorRef}
             value={policyDraft}
@@ -223,43 +206,36 @@ export default function PolicyPage() {
             onCursorChange={(line, col) => setCursorPos({ line, col })}
             onActiveRuleChange={setActiveRuleName}
           />
+          <div className="pine-statusbar">
+            <span>
+              Ln {cursorPos.line}, Col {cursorPos.col}
+            </span>
+            <span>{activeRuleName ? `RULE ${activeRuleName}` : 'IDRL 1.1'}</span>
+            <span>hash {formatShortHash(candidateHash || activePolicyHash, 12)}</span>
+          </div>
         </div>
+      </section>
 
-        <div className="policy-statusbar mono">
-          <span>
-            Ln {cursorPos.line}, Col {cursorPos.col}
-          </span>
-          <span>
-            {activeRuleName ? `Rule: ${activeRuleName}` : 'IDRL 1.1'}
-          </span>
-        </div>
-      </Card>
-
-      {/* Right 40%: Diagnostics, Diff-Lite & Ordered Rule Precedence */}
-      <Card variant="panel" className="policy-outline-pane" style={{ padding: 0 }}>
-        <div className="policy-head">
-          <h2 style={{ fontSize: 'var(--text-xl)' }}>Diagnostics &amp; AST Outline</h2>
-          <span className="mono" style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
+      {/* Right 40%: Hairline Rail with Diagnostics, DiffLite & Precedence Ladder */}
+      <aside className="policy-outline-col rail-surface" aria-label="Diagnostics and precedence ladder">
+        <div className="outline-sticky-head">
+          <div>
+            <span className="eyebrow">Diagnostics &amp; AST Outline</span>
+            <h2 style={{ fontSize: '1.25rem' }}>Ordered rule precedence</h2>
+          </div>
+          <span className="mono" style={{ fontSize: '0.875rem', fontWeight: 700 }}>
             {outlineRules.length} rules
           </span>
         </div>
 
         <div className="outline-scroll">
-          {/* Validation Status Banner */}
+          {/* Diagnostics status line */}
           {diagnostics.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }} aria-live="polite">
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  color: 'var(--urgency-critical-ink)',
-                  fontWeight: 700,
-                }}
-              >
-                <AlertIcon size={18} />
-                <span>{diagnostics.length} validation diagnostic(s): click to jump</span>
-              </div>
+              <StatusLamp
+                tone="critical"
+                label={`${diagnostics.length} diagnostic error(s): click to jump`}
+              />
               {diagnostics.map((d, idx) => (
                 <button
                   key={`${d.line}:${d.column}:${idx}`}
@@ -279,50 +255,44 @@ export default function PolicyPage() {
               role="status"
               style={{
                 padding: '10px 12px',
-                borderRadius: 'var(--radius-control)',
-                border: '1px solid var(--urgency-standard)',
-                background: 'var(--urgency-standard-tint)',
-                color: 'var(--urgency-standard-ink)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
+                borderInlineStart: '3px solid var(--signal-500)',
+                background: 'var(--paper)',
+                borderTop: '1px solid var(--hairline)',
+                borderRight: '1px solid var(--hairline)',
+                borderBottom: '1px solid var(--hairline)',
+                fontSize: '0.875rem',
               }}
             >
-              <CheckIcon size={16} />
-              <span>
-                Valid IDRL policy (candidate hash:{' '}
-                <code className="mono">{formatShortHash(candidateHash || activePolicyHash, 12)}</code>)
-              </span>
+              Valid IDRL policy (candidate hash{' '}
+              <span className="mono">{formatShortHash(candidateHash || activePolicyHash, 12)}</span>)
             </div>
           ) : (
             <div
               role="status"
               style={{
                 padding: '10px 12px',
-                borderRadius: 'var(--radius-control)',
-                border: '1px solid var(--urgency-high)',
+                borderInlineStart: '3px solid var(--urgency-high)',
                 background: 'var(--urgency-high-tint)',
                 color: 'var(--urgency-high-ink)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: 600,
+                fontSize: '0.875rem',
               }}
             >
-              Draft edited. Click Validate to check syntax and compile AST before activating.
+              Draft edited. Run Validate to verify syntax and compile the AST.
             </div>
           )}
 
           {/* Diff-Lite */}
           <section aria-label="Rule diff summary">
-            <h3 style={{ fontSize: 'var(--text-md)', marginBottom: 8 }}>Diff-Lite vs Active</h3>
+            <div className="eyebrow" style={{ marginBottom: 6 }}>
+              Diff-Lite vs Active
+            </div>
             {diff.entries.length === 0 ? (
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
-                No rule additions, removals, or priority changes detected relative to active outline.
+              <p style={{ fontSize: '0.875rem', color: 'var(--ink-muted)' }}>
+                No rule additions, removals, or priority changes relative to active policy.
               </p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-body)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <div className="mono" style={{ fontSize: '0.8125rem', color: 'var(--ink)' }}>
                   +{diff.addedCount} added, -{diff.removedCount} removed, {diff.changedCount} priority changed
                 </div>
                 {diff.entries.map((entry) => (
@@ -330,10 +300,10 @@ export default function PolicyPage() {
                     key={`${entry.kind}:${entry.name}`}
                     className="mono"
                     style={{
-                      padding: '6px 10px',
+                      padding: '6px 9px',
                       borderRadius: 'var(--radius-control)',
+                      background: 'var(--paper)',
                       border: '1px solid var(--hairline)',
-                      background: 'var(--surface-subtle)',
                       fontSize: '0.8125rem',
                     }}
                   >
@@ -347,64 +317,76 @@ export default function PolicyPage() {
             )}
           </section>
 
-          {/* Ordered Rule Precedence Table */}
-          <section aria-label="Ordered rule precedence">
-            <h3 style={{ fontSize: 'var(--text-md)', marginBottom: 8 }}>Ordered Rule Precedence</h3>
+          {/* Precedence Ladder */}
+          <section aria-label="Precedence ladder">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+              <span className="eyebrow">Precedence Ladder</span>
+              {selectedCase && (
+                <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                  Case {selectedCase.caseId} triggers highlighted
+                </span>
+              )}
+            </div>
+
             {outlineRules.length === 0 ? (
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>No compiled rules.</p>
+              <p style={{ fontSize: '0.875rem', color: 'var(--ink-muted)' }}>No compiled rules.</p>
             ) : (
-              <div className="table-wrap">
-                <table className="cmd-table">
-                  <thead>
-                    <tr>
-                      <th>Priority</th>
-                      <th>Rule Name</th>
-                      <th>Src #</th>
-                      <th style={{ textAlign: 'end' }}>Source</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {outlineRules.map((r) => {
-                      const pct = Math.max(6, Math.round((r.priority / maxPriority) * 100));
-                      const isActiveRow =
-                        activeRuleName?.toLowerCase() === r.name.toLowerCase();
-                      return (
-                        <tr
-                          key={`${r.name}-${r.sourceIndex}`}
-                          className={isActiveRow ? 'rule-row-active' : undefined}
+              <div style={{ borderTop: '1px solid var(--hairline-strong)' }}>
+                {outlineRules.map((r) => {
+                  const pct = Math.max(6, Math.round((r.priority / maxPriority) * 100));
+                  const isActiveRow = activeRuleName?.toLowerCase() === r.name.toLowerCase();
+                  const isTriggered = triggeredBySelected.has(r.name.toLowerCase());
+
+                  return (
+                    <div
+                      key={`${r.name}-${r.sourceIndex}`}
+                      className={`ladder-row ${isActiveRow ? 'is-active' : ''}`}
+                    >
+                      <div>
+                        <div className="mono" style={{ fontSize: '0.875rem', fontWeight: 700 }}>
+                          P{r.priority}
+                        </div>
+                        <div className="ladder-bar-track" aria-hidden="true">
+                          <div className="ladder-bar-fill" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          className="mono"
+                          style={{
+                            fontSize: '0.875rem',
+                            fontWeight: 600,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
                         >
-                          <td className="mono" style={{ whiteSpace: 'nowrap' }}>
-                            <strong>{r.priority}</strong>
-                            <span className="priority-bar-track" aria-hidden="true">
-                              <span className="priority-bar-fill" style={{ width: `${pct}%`, display: 'block' }} />
-                            </span>
-                          </td>
-                          <td className="mono" style={{ fontWeight: 600 }}>
-                            {r.name}
-                          </td>
-                          <td className="mono">{r.sourceIndex}</td>
-                          <td style={{ textAlign: 'end' }}>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setActiveRuleName(r.name);
-                                editorRef.current?.jumpToRule(r.name);
-                              }}
-                            >
-                              Jump
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          {r.name}
+                        </div>
+                        <div className="ladder-sub mono">
+                          Src #{r.sourceIndex}
+                          {isTriggered && selectedCase ? `  [TRIGGERED: ${selectedCase.caseId}]` : ''}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="text-action-btn"
+                        onClick={() => {
+                          setActiveRuleName(r.name);
+                          editorRef.current?.jumpToRule(r.name);
+                        }}
+                      >
+                        Jump to source
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
         </div>
-      </Card>
+      </aside>
 
       {/* Activate Policy Confirmation Modal */}
       <Modal
@@ -438,9 +420,9 @@ export default function PolicyPage() {
           style={{
             padding: 12,
             borderRadius: 'var(--radius-control)',
-            background: 'var(--surface-subtle)',
+            background: 'var(--rail)',
             border: '1px solid var(--hairline)',
-            fontSize: 'var(--text-sm)',
+            fontSize: '0.875rem',
             display: 'flex',
             flexDirection: 'column',
             gap: 6,
