@@ -43,12 +43,29 @@ public final class SimulationServer implements AutoCloseable {
     public static final int MAX_BATCH_BYTES = 2 * 1024 * 1024;
 
     private static final Pattern FONT_FILE_PATTERN = Pattern.compile("^/fonts/[A-Za-z0-9._-]+\\.woff2$");
+    private static final Pattern ASSET_FILE_PATTERN = Pattern.compile("^/assets/[A-Za-z0-9._-]+\\.(js|css|svg|png|woff2)$");
+    private static final Set<String> SPA_ROUTES = Set.of(
+            "/",
+            "/index.html",
+            "/operations",
+            "/policy",
+            "/audit",
+            "/fleet",
+            "/settings",
+            "/help",
+            "/privacy",
+            "/terms",
+            "/styleguide",
+            "/404"
+    );
     private static final Map<String, String> STATIC_ALLOWLIST = Map.of(
-            "/", "/public/index.html",
-            "/index.html", "/public/index.html",
             "/sim.css", "/public/sim.css",
             "/sim.js", "/public/sim.js",
-            "/fonts/fonts.css", "/public/fonts/fonts.css"
+            "/fonts/fonts.css", "/public/fonts/fonts.css",
+            "/favicon.svg", "/public/favicon.svg",
+            "/apple-touch-icon.png", "/public/apple-touch-icon.png",
+            "/icon-maskable.png", "/public/icon-maskable.png",
+            "/manifest.webmanifest", "/public/manifest.webmanifest"
     );
 
     private final HttpServer server;
@@ -147,19 +164,17 @@ public final class SimulationServer implements AutoCloseable {
     }
 
     private void serveStatic(HttpExchange ex, String path) throws IOException {
-        String resource = STATIC_ALLOWLIST.get(path);
+        String resource;
         String contentType;
-        if (resource != null) {
-            if (path.endsWith(".css")) {
-                contentType = "text/css; charset=utf-8";
-            } else if (path.endsWith(".js")) {
-                contentType = "application/javascript; charset=utf-8";
-            } else {
-                contentType = "text/html; charset=utf-8";
-            }
-        } else if (FONT_FILE_PATTERN.matcher(path).matches()) {
+        if (SPA_ROUTES.contains(path)) {
+            resource = "/public/index.html";
+            contentType = "text/html; charset=utf-8";
+        } else if (STATIC_ALLOWLIST.containsKey(path)) {
+            resource = STATIC_ALLOWLIST.get(path);
+            contentType = contentTypeForPath(path);
+        } else if (FONT_FILE_PATTERN.matcher(path).matches() || ASSET_FILE_PATTERN.matcher(path).matches()) {
             resource = "/public" + path;
-            contentType = "font/woff2";
+            contentType = contentTypeForPath(path);
         } else {
             sendError(ex, ErrorCode.NOT_FOUND, "Resource not found", path, List.of());
             return;
@@ -179,6 +194,28 @@ public final class SimulationServer implements AutoCloseable {
                 os.write(bytes);
             }
         }
+    }
+
+    private static String contentTypeForPath(String path) {
+        if (path.endsWith(".css")) {
+            return "text/css; charset=utf-8";
+        }
+        if (path.endsWith(".js")) {
+            return "application/javascript; charset=utf-8";
+        }
+        if (path.endsWith(".svg")) {
+            return "image/svg+xml";
+        }
+        if (path.endsWith(".png")) {
+            return "image/png";
+        }
+        if (path.endsWith(".woff2")) {
+            return "font/woff2";
+        }
+        if (path.endsWith(".webmanifest")) {
+            return "application/manifest+json; charset=utf-8";
+        }
+        return "text/html; charset=utf-8";
     }
 
     private void handleGetApi(HttpExchange ex, String path) throws IOException {

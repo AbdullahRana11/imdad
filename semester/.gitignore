@@ -7,3 +7,9 @@ __pycache__/
 *.class
 *.log
 .pytest_cache/
+ui/node_modules/
+ui/test-results/
+ui/playwright-report/
+ui/.vite/
+.tools/
+target/
