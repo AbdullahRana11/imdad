@@ -453,7 +453,7 @@ def _normalize_facts(raw: dict, caller_turns: list[dict]) -> dict:
         place_text = None
 
     affected = raw.get("affected")
-    if not (isinstance(affected, int) and affected >= 0 and "affected" in ev_fields):
+    if not (type(affected) is int and affected >= 0 and "affected" in ev_fields):
         affected = None
 
     return {
