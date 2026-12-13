@@ -2,9 +2,12 @@ package pk.edu.imdad.idrl;
 
 import java.util.List;
 import java.util.Objects;
+import pk.edu.imdad.model.Action;
 import pk.edu.imdad.model.Capability;
 import pk.edu.imdad.model.Decision;
 import pk.edu.imdad.model.Facts;
+import pk.edu.imdad.model.Hazard;
+import pk.edu.imdad.model.HazardStatus;
 import pk.edu.imdad.model.Pin;
 
 /**
@@ -46,6 +49,40 @@ public final class ExecutionGate {
     public static GateOutcome check(Decision decision, Facts facts, Pin pin, boolean factsCurrent) {
         Objects.requireNonNull(decision, "decision");
         Objects.requireNonNull(facts, "facts");
-        throw new UnsupportedOperationException("ExecutionGate.check not implemented yet");
+
+        boolean requestsFire = decision.resources().contains(Capability.FIRE);
+        boolean fireEvidencedReported = facts.hazards().get(Hazard.FIRE) == HazardStatus.REPORTED
+                && facts.evidenceFields().contains("hazards.fire");
+        if (requestsFire && !fireEvidencedReported) {
+            return new GateOutcome(
+                    true,
+                    false,
+                    List.of(),
+                    "POLICY_CONFLICT: fire capability requested without evidenced reported fire"
+            );
+        }
+
+        if (decision.action() != Action.SUGGEST_DISPATCH && !decision.resources().isEmpty()) {
+            return new GateOutcome(
+                    true,
+                    false,
+                    List.of(),
+                    "POLICY_CONFLICT: resources requested alongside non-dispatch action " + decision.action().wire()
+            );
+        }
+
+        if (decision.action() != Action.SUGGEST_DISPATCH || decision.resources().isEmpty()) {
+            return new GateOutcome(false, false, List.of(), null);
+        }
+
+        if (!factsCurrent) {
+            return new GateOutcome(false, false, List.of(), "STALE_FACTS");
+        }
+
+        if (pin == null || !pin.confirmed()) {
+            return new GateOutcome(false, false, List.of(), "UNCONFIRMED_PIN");
+        }
+
+        return new GateOutcome(false, true, decision.resources(), null);
     }
 }

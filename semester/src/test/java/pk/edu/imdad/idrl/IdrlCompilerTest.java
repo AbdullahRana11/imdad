@@ -103,11 +103,11 @@ class IdrlCompilerTest {
         assertInstanceOf(Compilation.Success.class, compiler.compile("RULE r1 PRIORITY 10: WHEN " + split64 + " THEN NOTE \"ok\""));
         assertInstanceOf(Compilation.Failure.class, compiler.compile("RULE r1 PRIORITY 10: WHEN " + split65 + " THEN NOTE \"ok\""));
 
-        // > 8192 non-EOF tokens
+        // > 8192 non-EOF tokens (120 rules * 83 tokens = 9960 tokens, <= 128 rules, < 64 KiB)
         StringBuilder manyTokens = new StringBuilder();
         for (int i = 0; i < 120; i++) {
             manyTokens.append("RULE r").append(i).append(" PRIORITY 10: WHEN ");
-            for (int j = 0; j < 20; j++) {
+            for (int j = 0; j < 25; j++) {
                 if (j > 0) manyTokens.append(" OR ");
                 manyTokens.append("TAG \"crash\"");
             }

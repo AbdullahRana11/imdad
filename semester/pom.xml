@@ -121,6 +121,7 @@
                     <sourceFileExcludes>
                         <sourceFileExclude>pk/edu/imdad/idrl/generated/**</sourceFileExclude>
                     </sourceFileExcludes>
+                    <excludePackageNames>pk.edu.imdad.idrl.generated</excludePackageNames>
                 </configuration>
             </plugin>
 
