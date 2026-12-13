@@ -197,7 +197,7 @@
 
 .time-ruler {
   position: relative;
-  height: 18px;
+  height: 22px;
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
   background: var(--page);
@@ -208,16 +208,17 @@
   position: absolute;
   top: 0;
   width: 1px;
-  height: 7px;
+  height: 6px;
   background: var(--hairline-strong);
 }
 
 .ruler-tick-label {
   position: absolute;
-  top: 7px;
+  top: 8px;
   transform: translateX(-50%);
   font-family: var(--font-mono);
   font-size: 0.625rem;
+  line-height: 1;
   color: var(--ink-muted);
   white-space: nowrap;
 }
@@ -324,7 +325,7 @@
 
 @media (max-width: 1180px) {
   .ruler-bar-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .readout-cluster,
@@ -343,5 +344,11 @@
   }
   .ruler-bar {
     position: static;
+  }
+  .clock-transport-row {
+    justify-content: flex-start;
+  }
+  .ruler-session-actions {
+    justify-content: flex-start !important;
   }
 }

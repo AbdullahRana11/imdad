@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: minmax(260px, 3fr) minmax(520px, 6fr) minmax(280px, 3fr);
   flex: 1 1 auto;
-  min-height: calc(100vh - 175px);
+  min-height: calc(100vh - 190px);
   align-items: stretch;
 }
 
@@ -20,7 +20,7 @@
 .ops-rail-right {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 172px);
+  height: calc(100vh - 190px);
   position: sticky;
   top: calc(var(--cmdbar-height) + var(--rulerbar-height));
   overflow: hidden;

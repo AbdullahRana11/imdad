@@ -106,6 +106,7 @@ export function CommandBarLight() {
       ref={canvasRef}
       aria-hidden="true"
       style={{
+        display: 'block',
         position: 'absolute',
         inset: 0,
         width: '100%',

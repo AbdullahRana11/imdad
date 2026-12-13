@@ -164,9 +164,13 @@ public final class SimulationServer implements AutoCloseable {
     }
 
     private void serveStatic(HttpExchange ex, String path) throws IOException {
+        String accept = ex.getRequestHeaders().getFirst("Accept");
+        boolean wantsHtml = accept != null && accept.toLowerCase(Locale.ROOT).contains("text/html");
+        boolean cleanBrowserRoute = !path.contains("..") && !path.contains(".") && !path.startsWith("/sim/");
+
         String resource;
         String contentType;
-        if (SPA_ROUTES.contains(path)) {
+        if (SPA_ROUTES.contains(path) || (wantsHtml && cleanBrowserRoute)) {
             resource = "/public/index.html";
             contentType = "text/html; charset=utf-8";
         } else if (STATIC_ALLOWLIST.containsKey(path)) {

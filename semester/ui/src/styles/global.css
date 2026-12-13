@@ -144,14 +144,33 @@ p {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* Brass hatched SIMULATION ONLY prototype stamp */
+/* Brass hatched SIMULATION ONLY prototype stamp (AAA on light paper, overridden for dark header/theme) */
 .brass-stamp {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--radius-control);
-  border: 1px solid var(--brass-500);
+  border: 1px solid #9e7316;
+  background-color: rgba(199, 154, 43, 0.16);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 5px,
+    rgba(158, 115, 22, 0.12) 5px,
+    rgba(158, 115, 22, 0.12) 7px
+  );
+  color: #5e4306;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.cmd-bar .brass-stamp,
+[data-theme='dark'] .brass-stamp {
+  border-color: var(--brass-500);
   background-color: rgba(199, 154, 43, 0.14);
   background-image: repeating-linear-gradient(
     -45deg,
@@ -161,11 +180,6 @@ p {
     rgba(240, 223, 174, 0.12) 7px
   );
   color: var(--brass-200);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
 }
 
 .pattern-offline {

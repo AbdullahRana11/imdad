@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { CloseIcon, SearchIcon } from '../icons/Icons';
 import { IconButton } from './Button';
 import { Kbd } from './Chip';
@@ -68,7 +69,7 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       role="presentation"
@@ -96,7 +97,8 @@ export function Modal({
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-actions">{footer}</div>}
       </m.div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -122,7 +124,7 @@ export function Drawer({
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className="drawer-backdrop"
       role="presentation"
@@ -139,7 +141,8 @@ export function Drawer({
         </div>
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

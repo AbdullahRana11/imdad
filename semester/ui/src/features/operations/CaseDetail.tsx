@@ -23,7 +23,11 @@ const CANDIDATE_COLUMNS: ReadonlyArray<ColumnDef<CandidateRow>> = [
     key: 'unitId',
     header: 'Unit',
     sortValue: (r) => r.unitId,
-    render: (r) => <strong className="mono">{r.unitId}</strong>,
+    render: (r) => (
+      <strong className="mono" style={{ whiteSpace: 'nowrap' }}>
+        {r.unitId}
+      </strong>
+    ),
   },
   {
     key: 'capability',

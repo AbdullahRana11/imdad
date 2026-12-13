@@ -81,6 +81,7 @@ export function HelpDewBackdrop() {
       ref={canvasRef}
       aria-hidden="true"
       style={{
+        display: 'block',
         position: 'fixed',
         inset: 0,
         width: '100vw',

@@ -119,7 +119,10 @@ export function TimeRulerBar({
         </div>
 
         {/* Right: Export Journal + Reset */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
+        <div
+          className="ruler-session-actions"
+          style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}
+        >
           <a
             className="btn btn-secondary btn-sm"
             href="/sim/v1/journal"

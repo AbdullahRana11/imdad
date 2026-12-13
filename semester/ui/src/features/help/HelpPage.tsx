@@ -56,21 +56,21 @@ export default function HelpPage() {
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 18, borderBottom: '1px solid var(--hairline)' }}>
         <span className="eyebrow">Triage Scale</span>
         <h2 style={{ fontSize: '1.375rem' }}>Urgency Tags &amp; Meanings</h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyTag tone="high" label="Prompt review" wireCode="prompt_review" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, max-content))', alignItems: 'center', gap: '8px 16px' }}>
+            <div><UrgencyTag tone="high" label="Prompt review" wireCode="prompt_review" /></div>
             <span>High-priority symbolic rule output (injuries, entrapment, fire, or mass-casualty threshold).</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyTag tone="standard" label="Standard review" wireCode="standard_review" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, max-content))', alignItems: 'center', gap: '8px 16px' }}>
+            <div><UrgencyTag tone="standard" label="Standard review" wireCode="standard_review" /></div>
             <span>Routine symbolic triage output without escalated hazards.</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyTag tone="unknown" label="Unknown / Clarify" wireCode="unknown" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, max-content))', alignItems: 'center', gap: '8px 16px' }}>
+            <div><UrgencyTag tone="unknown" label="Unknown / Clarify" wireCode="unknown" /></div>
             <span>Fallback when facts are insufficient or fire hazard was denied without secondary collision/medical tags.</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <UrgencyTag tone="critical" label="Escalated alert" />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, max-content))', alignItems: 'center', gap: '8px 16px' }}>
+            <div><UrgencyTag tone="critical" label="Escalated alert" /></div>
             <span>Active simulation deadline expiry (HOLD_EXPIRED), 60 s shortage escalation (SHORTAGE), or POLICY_CONFLICT.</span>
           </div>
         </div>

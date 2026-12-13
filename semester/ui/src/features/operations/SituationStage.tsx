@@ -72,11 +72,11 @@ export function SituationStage({
       className="plate-stage"
       aria-label="Situation Stage synthetic zone network"
       style={{
-        minHeight: 375,
+        minHeight: selectedCase ? 410 : 365,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '16px 20px 14px',
+        padding: selectedCase ? '16px 20px 64px' : '16px 20px 14px',
       }}
     >
       <Suspense fallback={null}>

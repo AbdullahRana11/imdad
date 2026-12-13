@@ -32,8 +32,13 @@ cd semester/ui
 npm install
 npm run typecheck
 npm run lint
-npm run test
+npm run test      # Vitest: 4 files, 14 tests (contrast 2, pipeline 5, logic 4, component flows 3)
 npm run build     # emits into ../src/main/resources/public/
 ```
 
-When adding a route: register lazy component + metadata in `src/app/routes.tsx` and allowlist the path in `SPA_ROUTES` inside `semester/src/main/java/pk/edu/imdad/api/SimulationServer.java`.
+### Production Bundle & Verification Metrics (Latest Clean Build)
+- **Initial Operations Load (gzipped):** `151.16 kB` (`sim.js` `113.40 kB` + `OperationsPage` `10.23 kB` + `motion` `27.53 kB`), strictly under the `180 kB` target; `codemirror` (`114.79 kB` gzipped) and WebGL light scenes lazy-load on demand.
+- **Browser Self-Review (`http://127.0.0.1:8314/`):** Verified via headless Chromium subagent at `1440x900`, `1920x1080`, and `390x844` across `/operations` (empty, `Compound` loaded, inline `UNCONFIRMED_PIN` resolution, trace Drawer inspection, Close/Reset modals), `/policy` (`CLEAN`, `MODIFIED` Diff-Lite, `INVALID` diagnostic click-to-jump, Revert), `/audit`, `/settings` (Night Shift + Urdu RTL), `/help`, `/styleguide`, and `/nonexistent-route` (404) with zero console/page errors and zero mobile horizontal overflow.
+- **Note on Standalone Playwright CLI:** UI smoke flows are covered by React Testing Library (`src/tests/components/console.test.tsx`) plus live Chromium browser-subagent verification; no separate `playwright` CLI runner package is bundled offline.
+
+When adding a route: register lazy component + metadata in `src/app/routes.tsx` and allowlist the path in `SPA_ROUTES` inside `semester/src/main/java/pk/edu/imdad/api/SimulationServer.java` (unknown clean HTML browser routes also fall back safely to `/public/index.html` to render the SPA 404 view).

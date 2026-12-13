@@ -139,6 +139,9 @@ export function AuditLedger({ traces }: { traces: readonly Trace[] }) {
               background: 'var(--rail)',
               border: '1px solid var(--hairline)',
               fontSize: '0.8125rem',
+              maxWidth: '100%',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
               overflowX: 'auto',
             }}
           >

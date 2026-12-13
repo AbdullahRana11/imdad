@@ -78,7 +78,7 @@ export function CommandBar({
                   aria-haspopup="menu"
                   onClick={toggle}
                 >
-                  <span>System</span>
+                  <span>{strings.navSystem}</span>
                   <ChevronIcon size={13} direction={open ? 'up' : 'down'} />
                 </button>
               )}

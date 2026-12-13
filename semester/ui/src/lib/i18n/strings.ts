@@ -7,6 +7,7 @@ export interface UiStrings {
   navOperations: string;
   navPolicy: string;
   navAudit: string;
+  navSystem: string;
   navSettings: string;
   navHelp: string;
   connected: string;
@@ -40,6 +41,7 @@ const EN: UiStrings = {
   navOperations: 'Operations',
   navPolicy: 'Policy Editor',
   navAudit: 'Audit Trace',
+  navSystem: 'System',
   navSettings: 'Settings',
   navHelp: 'Help',
   connected: 'Connected',
@@ -75,6 +77,7 @@ const UR: UiStrings = {
   navOperations: 'آپریشنز',
   navPolicy: 'پالیسی ایڈیٹر',
   navAudit: 'آڈٹ ریکارڈ',
+  navSystem: 'نظام',
   navSettings: 'ترتیبات',
   navHelp: 'مدد',
   connected: 'منسلک',
