@@ -3,7 +3,7 @@
 ## ADR-01: Baseline & Git Remote / Push Reconciliation
 - **Observation:** The working directory `d:\Extra Stuff\GIT\Git\imdad` already had `HEAD` at `6cc848c913cef36017c2db85f04410fd93ba9022` (matching the pinned baseline commit in the handoff) and `origin` set to `https://github.com/AbdullahRana11/imdad` (no `.github/` workflows present).
 - **Conflict:** Handoff Part 0 warns against pushing to the upstream `baseline` remote, while the user explicitly requested pushing meaningful commits to their already-initialized GitHub `origin`.
-- **Resolution:** Created branch `semester/integration` directly from `6cc848c913cef36017c2db85f04410fd93ba9022`, kept `main` untouched at the baseline commit, added no new remotes, and push only `semester/integration` to `origin`.
+- **Resolution:** Initially created branch `semester/integration` directly from `6cc848c913cef36017c2db85f04410fd93ba9022` without adding upstream remotes; later per explicit user instruction synced `main` directly with `semester/integration` (including `66b7cec`) so `origin/main` reflects all SE314 updates while preserving baseline commit `6cc848c9` in git history.
 
 ## ADR-02: Java 21 Compilation & Local Maven / JDK Tooling
 - **Observation:** System `PATH` defaulted to Microsoft OpenJDK 17 (`17.0.21`), while Oracle JDK 27 was installed at `D:\Extra Stuff\Java\jdk` and Maven was not installed globally.

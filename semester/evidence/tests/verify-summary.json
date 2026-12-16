@@ -1,6 +1,6 @@
 ﻿{
     "mode":  "offline",
-    "javaHome":  "D:\\Extra Stuff\\GIT\\Git\\imdad\\semester\\.tools\\jdk-21",
+    "javaHome":  "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.12.101-hotspot\\",
     "passedChecks":  [
                          "mvnw clean verify (37 Java tests with -ea, JaCoCo, shaded JAR)",
                          "mvnw javadoc:javadoc (doclint=all)",

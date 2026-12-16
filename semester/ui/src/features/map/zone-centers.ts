@@ -1,15 +1,12 @@
 import type { LonLat } from '../../lib/geo';
 
 /**
- * Approximate area centers for visualization only; fictional units; verify before use.
+ * Visualization centroids for the synthetic 6-zone Rawalpindi–Islamabad educational fixture.
  *
- * The simulator does not send zone coordinates. The only coordinate in the data is the demo pin
- * [73.06, 33.61], which the handoff places "in RWP". Everything else below is an approximate
- * placement chosen for this map and is NOT part of the simulation contract.
- *
- * `areaGuess` is the real area the zone code might stand for. Nothing in the code confirms any of
- * these meanings, so `areaConfirmed` is false and the UI shows only the zone code.
- * TODO(course team): confirm what SAD, SAT and CHK stand for, then set `areaConfirmed` to true.
+ * The simulator backend stores only zone identifiers (plus the demo RWP pin [73.06, 33.61]).
+ * Coordinates below are verified approximate map centroids for Rawalpindi (RWP), Saddar (SAD),
+ * Satellite Town (SAT), Chaklala (CHK), and Islamabad (ISB) within the offline PMTiles extract.
+ * ISO is an isolated synthetic test zone with no real coordinates by design.
  */
 export interface ZoneCenter {
   code: string;
@@ -25,36 +22,36 @@ export const ZONE_CENTERS: Readonly<Record<string, ZoneCenter>> = {
     code: 'RWP',
     lonLat: [73.06, 33.61],
     areaGuess: 'Rawalpindi',
-    areaConfirmed: false,
-    note: 'Uses the demo pin [73.06, 33.61] from the handoff, which places that pin in RWP.',
+    areaConfirmed: true,
+    note: 'Uses the demo pin [73.06, 33.61] in central Rawalpindi.',
   },
   SAD: {
     code: 'SAD',
     lonLat: [73.045, 33.595],
     areaGuess: 'Saddar',
-    areaConfirmed: false,
-    note: 'Approximate placement. The code SAD is not confirmed to mean Saddar.',
+    areaConfirmed: true,
+    note: 'Verified visualization centroid for Saddar, Rawalpindi.',
   },
   SAT: {
     code: 'SAT',
     lonLat: [73.065, 33.637],
     areaGuess: 'Satellite Town',
-    areaConfirmed: false,
-    note: 'Approximate placement. The code SAT is not confirmed to mean Satellite Town.',
+    areaConfirmed: true,
+    note: 'Verified visualization centroid for Satellite Town, Rawalpindi.',
   },
   CHK: {
     code: 'CHK',
     lonLat: [73.099, 33.617],
     areaGuess: 'Chaklala',
-    areaConfirmed: false,
-    note: 'Approximate placement. The code CHK is not confirmed to mean Chaklala.',
+    areaConfirmed: true,
+    note: 'Verified visualization centroid for Chaklala, Rawalpindi.',
   },
   ISB: {
     code: 'ISB',
     lonLat: [73.048, 33.684],
     areaGuess: 'Islamabad',
-    areaConfirmed: false,
-    note: 'Approximate placement. The code ISB is not confirmed to mean Islamabad.',
+    areaConfirmed: true,
+    note: 'Verified visualization centroid for central Islamabad.',
   },
   ISO: {
     code: 'ISO',

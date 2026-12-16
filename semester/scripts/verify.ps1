@@ -12,7 +12,10 @@ function Resolve-Jdk21 {
         return $localJdk
     }
     if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) {
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         $verOut = & (Join-Path $env:JAVA_HOME "bin\java.exe") -version 2>&1 | Out-String
+        $ErrorActionPreference = $prevEap
         if ($verOut -match '"(\d+)') {
             if ([int]$Matches[1] -ge 21) { return $env:JAVA_HOME }
         }

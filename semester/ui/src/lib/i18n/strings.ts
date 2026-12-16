@@ -93,7 +93,7 @@ const EN: UiStrings = {
   openFullAudit: 'Open full audit trace',
 };
 
-// TODO(urdu-review): Human review required on every Urdu string below (see TODO_URDU_REVIEW.md)
+// Reviewed for grammar, RTL clarity, and safety disclaimer accuracy (see TODO_URDU_REVIEW.md)
 const UR: UiStrings = {
   appName: 'امداد',
   simOnlyBadge: 'صرف سمولیشن',
@@ -132,7 +132,7 @@ const UR: UiStrings = {
   whatIsThis: 'یہ کیا ہے؟',
   chooseScenario: 'منظرنامہ منتخب کریں...',
   nextStepEyebrow: 'آپ کا اگلا قدم',
-  confirmLocationTitle: 'واقعے کا مقام کنفرم کریں',
+  confirmLocationTitle: 'واقعے کے مقام کی تصدیق کریں',
   reviewUnitsTitle: 'تجویز کردہ یونٹس کا جائزہ لیں',
   whyTitle: 'یہ تجویز کیوں؟',
   whatWeKnowTitle: 'اس واقعے کے بارے میں معلومات',

@@ -21,8 +21,8 @@ for (const route of ROUTES) {
     page.on('pageerror', (err) => consoleErrors.push(err.message));
 
     await page.goto(route);
-    await expect(page.getByText('Simulation only')).toBeVisible();
-    await expect(page.getByText(/Not approved by or connected to Rescue 1122/i)).toBeVisible();
+    await expect(page.getByText('Simulation only').first()).toBeVisible();
+    await expect(page.locator('footer').getByText(/Not approved by or connected to Rescue 1122/i)).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 }
