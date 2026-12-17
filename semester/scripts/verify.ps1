@@ -138,9 +138,14 @@ $SummaryMd = Join-Path $EvidenceDir "verify-summary.md"
 $SummaryJson = Join-Path $EvidenceDir "verify-summary.json"
 $ModeLabel = if ($Offline) { "offline" } else { "online-or-cached" }
 
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+$rawJavaVer = (& $JavaExe -version 2>&1 | Select-Object -First 1).ToString()
+$ErrorActionPreference = $prevEap
+$JavaVerLine = if ($rawJavaVer -match '"([^"]+)"') { "JDK $($Matches[1])" } else { $rawJavaVer.Trim() }
 $ReportObj = [ordered]@{
     mode = $ModeLabel
-    javaHome = $env:JAVA_HOME
+    javaVersion = "$JavaVerLine"
     passedChecks = @(
         "mvnw clean verify (37 Java tests with -ea, JaCoCo, shaded JAR)",
         "mvnw javadoc:javadoc (doclint=all)",
@@ -161,11 +166,11 @@ $ReportObj | ConvertTo-Json -Depth 4 | Set-Content -Path $SummaryJson -Encoding 
 @"
 # Verification Summary ($ModeLabel)
 
-- **JAVA_HOME:** ``$($env:JAVA_HOME)``
+- **Java:** ``$JavaVerLine``
 - **All required checks passed.**
 - **Excluded (not counted as passed):** ``backend/benchmark_live.py`` (requires live Groq API key and external internet access).
-- **JaCoCo Report:** ``$((Join-Path $SemesterDir "target\site\jacoco\index.html"))``
-- **JSON Summary:** ``$SummaryJson``
+- **JaCoCo Report:** ``semester/target/site/jacoco/index.html``
+- **JSON Summary:** ``semester/evidence/tests/verify-summary.json``
 "@ | Set-Content -Path $SummaryMd -Encoding UTF8
 
 Write-Host ""

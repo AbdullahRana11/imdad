@@ -22,7 +22,7 @@ Zero other inherited files, routes, DB tables, stylesheets, or check scripts wer
 - [x] Four agent roles, 4-worker concurrent overlap (`CyclicBarrier`), deadlines (120s expiry / 60s shortage), serial reduction, recursive routing, idempotent retries.
 - [x] ADT `checkRep()`, contracts, rep-exposure tests, assertions-on/off verification, and B01/B02 bug records.
 - [x] No real operational writes, live LLM/OSRM calls, secrets, deployment workflows, or personal data.
-- [ ] **Pending Human Actions:** Peer review & PR approvals on `semester/integration`, dated Idea/Brainstorming submission evidence (10%), and live viva presentation.
+- [ ] **Pending Human Actions:** Dated Idea/Brainstorming submission evidence (10%) in `semester/evidence/reviews/` and live viva presentation.
 
 ## Measured Check Results & Artifact Checksums
 

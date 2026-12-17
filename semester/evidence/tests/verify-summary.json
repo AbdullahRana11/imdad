@@ -1,6 +1,6 @@
 ﻿{
     "mode":  "offline",
-    "javaHome":  "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.12.101-hotspot\\",
+    "javaVersion":  "JDK 25.0.2",
     "passedChecks":  [
                          "mvnw clean verify (37 Java tests with -ea, JaCoCo, shaded JAR)",
                          "mvnw javadoc:javadoc (doclint=all)",
