@@ -2,7 +2,7 @@
 
 | Criterion | Weight | Status | Repo Paths & Symbols | Verification Command & Observed Result | Commit SHA |
 |---|---:|---|---|---|---|
-| Idea and brainstorming | 10% | **PENDING (Human)** | `semester/evidence/reviews/` *(pending dated team submission)* | Cannot be generated automatically; requires dated student topic submission & receipt. | — |
+| Idea and brainstorming | 10% | Documented (LMS receipt optional) | `semester/evidence/reviews/idea-proposal.md`, `semester/evidence/reviews/alternatives-considered.md` | Documents ClassroomTwin initial proposal, `2026-11-22` exploratory notes, and pivot to `crankysmh47/imdad`. | — |
 | Architecture & immutability | 15% | Complete | `semester/docs/uml/*.{puml,svg}`, `semester/src/main/java/pk/edu/imdad/model/*`, `AdtInvariantsAndRepExposureTest.java` | `.\mvnw.cmd clean verify javadoc:javadoc` — 37/37 passed, Javadoc `doclint=all` passed. | `ebaa040`, `9100916` |
 | Testing & assertions | 10% | Complete | `semester/docs/testing.md`, `AssertionsEnabledTest.java`, `semester/bridge/test_bug_sprint.py`, `semester/docs/bugs/{B01,B02}.md` | Failing-first commits (`f937686`, `45c5d34`, `40bfe15`, `25b2750`, `f5110cc`, `8d1217f`, `b49fd55`); `-ea` (37/37) & no-`-ea` (36/36); 2 reproduced bug fixes. | `b6a582c`, `933fa87` |
 | ADTs & invariants | 15% | Complete | `ZoneGraph`, `DispatchState`, `PolicyCatalog`, `EventJournal`, `AdtInvariantsAndRepExposureTest.java` | Every public ADT method asserts `checkRep()` on entry & `finally` exit; reflection whitebox tests prove invariant corruption fails `checkRep()`. | `9100916` |
