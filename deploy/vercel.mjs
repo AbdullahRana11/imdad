@@ -29,10 +29,32 @@ await writeFile(
   `export const API_ORIGIN = ${JSON.stringify(api.origin)};\n` +
     `export const HTTP_API_ORIGIN = ${JSON.stringify(loopback ? api.origin : "")};\n`,
 );
-const routes = loopback ? [] : [{
-  src: "/api/v1/(.*)",
-  dest: api.origin + "/api/v1/$1",
-  methods: ["GET", "HEAD", "POST"],
-}];
+const routes = loopback ? [] : [
+  {
+    src: "/api/v1/(.*)",
+    dest: api.origin + "/api/v1/$1",
+    methods: ["GET", "HEAD", "POST"],
+  },
+  {
+    src: "/sim/v1/(.*)",
+    dest: api.origin + "/sim/v1/$1",
+    methods: ["GET", "HEAD", "POST"],
+  },
+  {
+    src: "/sim/?$",
+    dest: api.origin + "/sim",
+    methods: ["GET", "HEAD"],
+  },
+  {
+    src: "/sim\\.(css|js)$",
+    dest: api.origin + "/sim.$1",
+    methods: ["GET", "HEAD"],
+  },
+  {
+    src: "/fonts/(.*)",
+    dest: api.origin + "/fonts/$1",
+    methods: ["GET", "HEAD"],
+  },
+];
 await writeFile(join(output, "config.json"), JSON.stringify({ version: 3, routes }));
 console.log(staging);
